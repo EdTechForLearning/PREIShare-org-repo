@@ -1,7 +1,7 @@
 # PREIshare PR CI — End-to-End Verification Log
 
 **Date:** 2026-11-28
-**Verifier:** (your name)
+**Verifier:** Jackson Nieporte
 **Repo / branch used:** `oakshone/PREIShare-org-repo`, `main` working tree (local dry-run only; no PR opened yet)
 **Inputs checked:**
 - `.github/workflows/pr-ci.yml`
@@ -117,10 +117,11 @@ missing, not because of the prompt.
 
 | Cycle | What failed | Fix applied (file + change) | Re-verify result |
 | --- | --- | --- | --- |
-| 1 | No failures; full sequence passed on first dry-run | — | — |
+| 1 | First real GitHub run (draft PR in the fork, `ci/pr-checks`): **Install failed**. `npm ci` exited 1 with `EUSAGE`, "Missing: @emnapi/core@1.11.3 / @emnapi/runtime@1.11.3 from lock file". The local dry-run had passed because the lockfile was written by npm 11 (Node 24) and CI uses npm 10 (Node 22), which wants entries npm 11 leaves out. Reproduced locally with `npx npm@10 ci` | `package-lock.json` only: rewritten with `npx npm@10 install --package-lock-only` (adds the 2 missing optional entries plus a few nested ones; no installed version changed; `package.json` untouched) | Local: `npx npm@10 ci` and `npm ci` (npm 11) both pass (305 packages); lint, typecheck, test, build pass. **GitHub re-run: (fill in after pushing)** |
 
-Residual risk: the check has only run locally on Node 24; the first real run on GitHub (Node 22)
-may still surface a difference.
+Residual risk: lockfiles written with npm 11 can drop these entries again. If someone runs
+`npm install` on npm 11 and commits the lockfile, CI's Install step will catch it the same way.
+Lesson: the local dry-run used a different npm than CI, so it couldn't catch this.
 
 ---
 
