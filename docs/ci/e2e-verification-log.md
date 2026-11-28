@@ -2,7 +2,7 @@
 
 **Date:** 2026-11-28
 **Verifier:** Jackson Nieporte
-**Repo / branch used:** `oakshone/PREIShare-org-repo`, `main` working tree (local dry-run only; no PR opened yet)
+**Repo / branch used:** `oakshone/PREIShare-org-repo`, `main` working tree (local dry-run), then branch `ci/pr-checks` (draft PR in the fork)
 **Inputs checked:**
 - `.github/workflows/pr-ci.yml`
 - `docs/ci/ci-scripts-notes.md`
@@ -58,7 +58,7 @@ Use `docs/ci/branch-protection-checklist.md` as the source of checklist items.
 
 | Checklist item | Status (Ready / Needs work / Blocked) | Evidence |
 | --- | --- | --- |
-| Workflow runs on pull requests | Needs work | Dry-run rationale only: trigger is correct and local run passed, but no Actions run URL yet. Needs a draft PR |
+| Workflow runs on pull requests | Ready | Draft PR in the fork (`ci/pr-checks` → `main`): first run failed at Install (cycle 1, section 5); re-run after the fix passed ✅. Green run: https://github.com/oakshone/PREIShare-org-repo/actions/runs/46182425898/job/141094752381?pr=2 (fork PR #2). Note: on the org repo's PR #26 (`EdTechForLearning`) the checks didn't start |
 | Check names suitable as required status checks | Ready | `PR checks` (job `pr-checks` in workflow `PR CI`). Only selectable after a first run |
 | Concurrency / duplicate-run behavior acceptable | Needs work | No `concurrency:` block; old runs aren't cancelled |
 | Human still required for merge (CI ≠ auto-merge) | Ready (by process) | Workflow has no merge step; prompt pack forbids AI approval. Not enforced until branch protection is on |
@@ -117,7 +117,7 @@ missing, not because of the prompt.
 
 | Cycle | What failed | Fix applied (file + change) | Re-verify result |
 | --- | --- | --- | --- |
-| 1 | First real GitHub run (draft PR in the fork, `ci/pr-checks`): **Install failed**. `npm ci` exited 1 with `EUSAGE`, "Missing: @emnapi/core@1.11.3 / @emnapi/runtime@1.11.3 from lock file". The local dry-run had passed because the lockfile was written by npm 11 (Node 24) and CI uses npm 10 (Node 22), which wants entries npm 11 leaves out. Reproduced locally with `npx npm@10 ci` | `package-lock.json` only: rewritten with `npx npm@10 install --package-lock-only` (adds the 2 missing optional entries plus a few nested ones; no installed version changed; `package.json` untouched) | Local: `npx npm@10 ci` and `npm ci` (npm 11) both pass (305 packages); lint, typecheck, test, build pass. **GitHub re-run: (fill in after pushing)** |
+| 1 | First real GitHub run (draft PR in the fork, `ci/pr-checks`): **Install failed**. `npm ci` exited 1 with `EUSAGE`, "Missing: @emnapi/core@1.11.3 / @emnapi/runtime@1.11.3 from lock file". The local dry-run had passed because the lockfile was written by npm 11 (Node 24) and CI uses npm 10 (Node 22), which wants entries npm 11 leaves out. Reproduced locally with `npx npm@10 ci` | `package-lock.json` only: rewritten with `npx npm@10 install --package-lock-only` (adds the 2 missing optional entries plus a few nested ones; no installed version changed; `package.json` untouched) | Local: `npx npm@10 ci` and `npm ci` (npm 11) both pass (305 packages); lint, typecheck, test, build pass. **GitHub re-run: passed (green), all steps** |
 
 Residual risk: lockfiles written with npm 11 can drop these entries again. If someone runs
 `npm install` on npm 11 and commits the lockfile, CI's Install step will catch it the same way.
@@ -130,8 +130,8 @@ Lesson: the local dry-run used a different npm than CI, so it couldn't catch thi
 **Overall gate status:** Credible with known gaps
 
 **Known gaps still open:**
-1. No real GitHub Actions run yet (needs a draft PR).
-2. Branch protection not on for `main`, so CI can't block a merge.
+1. Checks ran green on the fork only; they didn't start on the org repo's PR #26.
+2. Branch protection not on for `main` (confirmed 2026-11-28), so CI can't block a merge.
 3. No `concurrency` block; stale comments in `pr-ci.yml`.
 4. Planned checks not in the workflow yet: route tree committed, no secrets in browser files,
    invalid fixture still fails, signed-out smoke test, optional dependency audit.
@@ -141,7 +141,7 @@ Lesson: the local dry-run used a different npm than CI, so it couldn't catch thi
 
 **Notes for Step 12 handoff:**
 - Every PR to `main` runs install, lint, typecheck, test and build in one job, `PR checks`, with no secrets.
-- All five steps pass locally; the first GitHub run is still to come.
+- All five steps pass locally and on GitHub; the first GitHub run caught a real lockfile problem, which was fixed.
 - CI is a signal, not a gate, until branch protection requires `PR checks`.
 - AI review prompts are advisory only; a named human approves and merges.
 - Next: concurrency, the planned extra checks, and a decision on the dependency audit.

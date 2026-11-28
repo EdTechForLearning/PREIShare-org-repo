@@ -44,8 +44,10 @@ So open one draft PR first, then pick `PR checks`.
 - The approve and merge click.
 
 ## Readiness gaps (before switching it on)
-- [ ] **No real Actions run yet.** `pr-ci.yml` has only been checked locally; `PR checks` won't
-      appear in the picker until a PR runs it.
+- [x] **First real Actions run.** Done 2026-11-28 on fork PR #2: the first run failed at Install
+      (lockfile, fixed), and the re-run was green:
+      https://github.com/oakshone/PREIShare-org-repo/actions/runs/46182425898/job/141094752381?pr=2.
+      `PR checks` can now be picked as a required check (in the fork; it hasn't run on the org repo).
 - [ ] **Concurrency not set.** A new push doesn't cancel the older run, so two runs can show at
       once. Add a `concurrency:` block with `cancel-in-progress: true` (workflow edit, needs a yes).
 - [ ] **Stale comments in `pr-ci.yml`** (header still says "Scaffold only…").
@@ -55,8 +57,8 @@ So open one draft PR first, then pick `PR checks`.
       Decide who the reviewer is (mentor? teammate?) or allow admin bypass for now.
 - [ ] **Private-repo plan limits.** Branch protection on a private repo may need a paid GitHub
       plan. Check the repo's visibility and plan in Settings.
-- [ ] **Current status unknown.** Not checked from here (no `gh` CLI installed); look in
-      Settings → Branches to see whether any rule exists today.
+- [x] **Current status checked.** Not protected: no rule on `main` (confirmed in Settings →
+      Branches, 2026-11-28).
 - [ ] Mentor go-ahead (`docs/onboarding/first-contribution-plan.md`).
 
 ## How to verify it works (after switching it on)
