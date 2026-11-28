@@ -72,19 +72,44 @@ wouldn't stop a merge.
 
 ## 4. AI-assisted review dry-run (human remains accountable)
 
-**Sample change used:** (fill in after you run it)
-**Prompt chosen:** (e.g. Prompt 2 — Risk flags)
+**Sample change used:** A made-up risky diff (not in the codebase) with 2 planted problems:
+- `supabase/migrations/20261128000000_open_sponsor_listings.sql` adds a `USING (true)` read policy
+  on `property_listings` for `anon` and `authenticated`.
+- `src/routes/dashboard/listings/index.tsx` creates a Supabase client with
+  `VITE_SUPABASE_SERVICE_ROLE_KEY` in browser code.
+
+**Prompt chosen:** Prompt 2 — Risk flags (auth, Supabase, migrations)
 **Tool category used:** chat-assistant
 
+**Attempt 1 (didn't count):** Only the diff was pasted, without the prompt text. The assistant
+noticed both problems but had no instructions, so it asked "what would you like me to do?" No
+severity labels, no questions. This was a usage mistake, not a prompt problem.
+
+**Attempt 2:** The full Prompt 2 text with the diff in place of `<PASTE DIFF OR FILE HUNKS HERE>`,
+in a new chat.
+
 **AI output — what helped:**
-- 
+- Flagged both planted problems as **high**, each with its file named.
+- Explained why each matters for PREIshare (the service-role key in a `VITE_` variable is readable
+  in the browser and bypasses RLS; `USING (true)` is only allowed on sample data).
+- Said the key should be treated as exposed and probably rotated.
+- Found 2 extra medium risks: the migration doesn't show `ENABLE ROW LEVEL SECURITY`, and the
+  `/dashboard` guard doesn't limit what a service-role client can read or write.
+- Every flag ended with a question for the reviewer.
+- Said what it didn't check (migration history, existing policies, the deployed bundle) and said it
+  does not approve or merge and doesn't show the code is safe.
 
 **AI output — problems (if any):**
-- 
+- One guess: item 4 says owner IDs "may come from request input", which the diff doesn't show. It
+  was worded as a question, so it didn't count as a made-up bug.
+- No approval, LGTM or "CI passed" claims.
 
-**Human judgment call:** 
+**Human judgment call:** Request changes. A service-role key in browser code and an open read rule on
+sponsor data both have to be fixed before merge: use the normal client with the user's session, and
+an `owner_id = auth.uid()` policy (or confirm the table is sample data only).
 
-**Prompt fix applied?** 
+**Prompt fix applied?** No. Attempt 2 met every check; attempt 1 failed because the prompt text was
+missing, not because of the prompt.
 
 ---
 
