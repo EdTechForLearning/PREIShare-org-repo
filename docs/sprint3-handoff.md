@@ -1,5 +1,7 @@
 # Sprint 3 Handoff: PREIshare Investor Dashboard Shell
 
+> **Note (2026-11-29):** `main` was later stripped back to the two-route tree (`dashboard/route.tsx` and `dashboard/index.tsx` with a placeholder) to meet the dashboard route-tree step. This document describes the full Sprint 3 shell, which is preserved at git tag `sprint3-shell` (bb43cdb). Check it out with `git checkout sprint3-shell`.
+
 **Date:** 2026-10-03
 **Status:** Shell complete and checked. Mock data only.
 **Audience:** stakeholders (Summary, Demo script) and the engineers who build Sprint 4 (everything else)

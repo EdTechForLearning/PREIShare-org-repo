@@ -1,5 +1,7 @@
 # PREIshare Investor Dashboard Shell
 
+> **Note (2026-11-29):** `main` was later stripped back to the two-route tree (`dashboard/route.tsx` and `dashboard/index.tsx` with a placeholder) to meet the dashboard route-tree step. This document describes the full Sprint 3 shell, which is preserved at git tag `sprint3-shell` (bb43cdb). Check it out with `git checkout sprint3-shell`.
+
 The PREIshare investor dashboard, Sprint 3. Built with TanStack Start (a full-stack
 React framework with file-based routing) and TypeScript.
 
