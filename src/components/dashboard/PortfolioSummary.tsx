@@ -10,16 +10,21 @@ export type PortfolioBreakdownRow = {
 
 export type PortfolioSummaryProps = {
   rows: readonly PortfolioBreakdownRow[]
+  /** Shown instead of the list when `rows` is empty. */
+  emptyMessage?: string
 }
 
 /**
  * How the investor's holdings break down by property type.
  *
- * Deliberately shows no total value (a StatsCard owns that) and no individual
+ * Deliberately shows no total value (a MetricCard owns that) and no individual
  * holdings (PortfolioTable owns those, on the Portfolio page), per the
  * "Must NOT do" rules in docs/component-plan.md. The page computes the rows.
  */
-export function PortfolioSummary({ rows }: PortfolioSummaryProps) {
+export function PortfolioSummary({
+  rows,
+  emptyMessage = 'No holdings to summarize yet.',
+}: PortfolioSummaryProps) {
   const headingId = useId()
 
   return (
@@ -35,19 +40,23 @@ export function PortfolioSummary({ rows }: PortfolioSummaryProps) {
           Mock data
         </p>
       </div>
-      <ul className="m-0 mt-3 list-none p-0">
-        {rows.map((row) => (
-          <li
-            key={row.id}
-            className="flex justify-between border-t border-[var(--line)] py-2 text-sm"
-          >
-            <span className="text-[var(--sea-ink)]">{row.label}</span>
-            <span className="text-[var(--sea-ink-soft)]">
-              {row.holdingCount} {row.holdingCount === 1 ? 'holding' : 'holdings'}
-            </span>
-          </li>
-        ))}
-      </ul>
+      {rows.length === 0 ? (
+        <p className="m-0 mt-3 text-sm text-[var(--sea-ink-soft)]">{emptyMessage}</p>
+      ) : (
+        <ul className="m-0 mt-3 list-none p-0">
+          {rows.map((row) => (
+            <li
+              key={row.id}
+              className="flex justify-between border-t border-[var(--line)] py-2 text-sm"
+            >
+              <span className="text-[var(--sea-ink)]">{row.label}</span>
+              <span className="text-[var(--sea-ink-soft)]">
+                {row.holdingCount} {row.holdingCount === 1 ? 'holding' : 'holdings'}
+              </span>
+            </li>
+          ))}
+        </ul>
+      )}
     </section>
   )
 }

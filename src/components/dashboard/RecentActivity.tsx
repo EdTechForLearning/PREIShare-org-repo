@@ -14,6 +14,8 @@ export type RecentActivityItem = {
 
 export type RecentActivityProps = {
   items: readonly RecentActivityItem[]
+  /** Shown instead of the list when `items` is empty. */
+  emptyMessage?: string
 }
 
 /**
@@ -22,7 +24,10 @@ export type RecentActivityProps = {
  * Plain text only: no links and no navigation, so nothing here can point
  * outside the four pages in docs/dashboard-ia.md. The page supplies the items.
  */
-export function RecentActivity({ items }: RecentActivityProps) {
+export function RecentActivity({
+  items,
+  emptyMessage = 'No recent activity yet.',
+}: RecentActivityProps) {
   const headingId = useId()
 
   return (
@@ -38,22 +43,26 @@ export function RecentActivity({ items }: RecentActivityProps) {
           Mock data
         </p>
       </div>
-      <ol className="m-0 mt-3 list-none p-0">
-        {items.map((item) => (
-          <li
-            key={item.id}
-            className="flex justify-between gap-3 border-t border-[var(--line)] py-2 text-sm"
-          >
-            <span>
-              <span className="block text-[var(--sea-ink)]">{item.title}</span>
-              <span className="block text-xs text-[var(--sea-ink-soft)]">{item.detail}</span>
-            </span>
-            <time dateTime={item.date} className="shrink-0 text-xs text-[var(--sea-ink-soft)]">
-              {item.dateLabel}
-            </time>
-          </li>
-        ))}
-      </ol>
+      {items.length === 0 ? (
+        <p className="m-0 mt-3 text-sm text-[var(--sea-ink-soft)]">{emptyMessage}</p>
+      ) : (
+        <ol className="m-0 mt-3 list-none p-0">
+          {items.map((item) => (
+            <li
+              key={item.id}
+              className="flex justify-between gap-3 border-t border-[var(--line)] py-2 text-sm"
+            >
+              <span>
+                <span className="block text-[var(--sea-ink)]">{item.title}</span>
+                <span className="block text-xs text-[var(--sea-ink-soft)]">{item.detail}</span>
+              </span>
+              <time dateTime={item.date} className="shrink-0 text-xs text-[var(--sea-ink-soft)]">
+                {item.dateLabel}
+              </time>
+            </li>
+          ))}
+        </ol>
+      )}
     </section>
   )
 }

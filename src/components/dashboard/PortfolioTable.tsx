@@ -23,7 +23,7 @@ export type PortfolioTableProps = {
  * ownership share (docs/investor-dashboard-brief.md, Portfolio).
  *
  * Presentational only. The page supplies the rows. No total-value summary
- * (a StatsCard on the home page owns that) and no market data, per
+ * (a MetricCard on the home page owns that) and no market data, per
  * docs/component-plan.md.
  */
 export function PortfolioTable({

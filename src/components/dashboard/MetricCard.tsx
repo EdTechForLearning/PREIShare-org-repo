@@ -1,6 +1,6 @@
 import { useId } from 'react'
 
-export type StatsCardProps = {
+export type MetricCardProps = {
   /** What the number means, e.g. "Total portfolio value". */
   label: string
   /** The figure itself, already formatted by the page, e.g. "$4,250,000". */
@@ -16,7 +16,7 @@ export type StatsCardProps = {
  * never fetches, imports fixtures, or shows more than one metric
  * (docs/component-plan.md).
  */
-export function StatsCard({ label, value, hint }: StatsCardProps) {
+export function MetricCard({ label, value, hint }: MetricCardProps) {
   const labelId = useId()
 
   return (
