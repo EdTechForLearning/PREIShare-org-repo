@@ -32,7 +32,8 @@ place per page.
 | Component | Responsibility | Used on | Must NOT do |
 | --- | --- | --- | --- |
 | `AppShell` | Arranges `Sidebar`, `Header`, and the main content region into one responsive frame | All four `/dashboard` pages, via the parent layout route | Render any page widget, hold mock data, or define nav items |
-| `Sidebar` | Renders the nav items from `navConfig`, highlights the active one, and collapses or stacks at phone width | `AppShell` | Define its own list of labels or paths; show the page title |
+| `Sidebar` | Renders the nav items from `navConfig`, highlights the active one. Persistent from 768px up, hidden below | `AppShell` | Define its own list of labels or paths; show the page title |
+| `MobileNav` | Phone-width navigation: a toggle button ("Open menu" / "Close menu") and the same links from `navConfig` while open; closes on route change | `AppShell` | Define its own list of labels or paths; show the page title |
 | `Header` | Shows the current page title, looked up from `navConfig` by URL | `AppShell` | Render nav links; show a user menu, avatar, or sign-out control (a static, labeled demo-user text is allowed) |
 | `navConfig` | The single list of nav labels and paths: Home `/dashboard`, Portfolio `/dashboard/portfolio`, Deals `/dashboard/deals`, Profile `/dashboard/profile` | `Sidebar` and `Header` | Contain any route not in `docs/dashboard-ia.md`; render anything (it is data, not a component) |
 
@@ -87,7 +88,7 @@ pages without components, and components without pages. Fixes applied:
 | `ProfileCard` listed "preferences", which the brief never asked for | Removed; fields now match the brief exactly |
 | Deals described as "open / featured"; "featured" is not in the brief | Reduced to open deals, with the status rule defined in the IA |
 | Unclear whether `DealsList` or the page decides what "open" means | The page filters; `DealsList` only displays |
-| No component owned the phone-width layout | `Sidebar` owns collapsing or stacking; no separate mobile nav component |
+| No component owned the phone-width layout | `MobileNav` owns the phone-width menu (first drafted as part of `Sidebar`, then split out); `Sidebar` is desktop and tablet only |
 | A dashboard `Header.tsx` would collide with the starter `src/components/Header.tsx` | Dashboard components live in `src/components/dashboard/` |
 
 All page and component checks above pass: every page has a component, and every component is used somewhere.

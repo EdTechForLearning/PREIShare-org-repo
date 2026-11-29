@@ -68,10 +68,10 @@ duplicates.
 **Decision.** `src/components/dashboard/AppShell.tsx` renders `Sidebar`, `Header` and
 the **only** `<main>` (`id="main-content"`) on a dashboard page.
 `src/components/dashboard/Header.tsx` renders the **only** `<h1>`, taking the title from
-`navConfig`. `AppShell` takes no title prop, so there is one source for the title. `Sidebar`
-owns the phone-width collapse (a "Menu" button with `aria-expanded` and
-`aria-controls`; it closes when the route changes); there is no separate mobile-nav
-component. The dashboard `Header` shows the page title, the PREIshare name and a static "Demo investor (placeholder, not signed in)" label. It has no user menu, avatar or sign-out control.
+`navConfig`. `AppShell` takes no title prop, so there is one source for the title. `Sidebar` is
+the persistent desktop and tablet navigation (768px up). `MobileNav` owns the phone-width menu
+(a toggle button reading "Open menu" or "Close menu", with `aria-expanded` and `aria-controls`;
+it closes when the route changes). Both render the same `NavItems`, so the links cannot differ. The dashboard `Header` shows the page title, the PREIshare name and a static "Demo investor (placeholder, not signed in)" label. It has no user menu, avatar or sign-out control.
 
 **Consequences.**
 - Page files in `src/routes/dashboard/` must not render `<main>` or `<h1>`.
@@ -160,8 +160,8 @@ at 375px, a persistent sidebar at 1280px, and no sideways page scroll.
 
 **Decision.** Shell styles are in `src/styles/dashboard.css`, imported from
 `src/styles.css` right after Tailwind. It provides:
-- A persistent 16rem sidebar from 768px up. Below 768px the sidebar stacks above the
-  content and the links sit behind the "Menu" button.
+- A persistent 16rem sidebar from 768px up. Below 768px `MobileNav` stacks above the
+  content and the links sit behind its "Open menu" button.
 - A card grid (`.dash-card-grid`) of 1, 2 (from 640px) and 3 (from 1024px) columns.
 - Tables scroll sideways inside their own box (`.dash-table-wrap`, minimum table width
   30rem), so the page itself never scrolls sideways. The box is keyboard-focusable and has an
@@ -177,7 +177,7 @@ at 375px, a persistent sidebar at 1280px, and no sideways page scroll.
   mark them.
 - `dashboard.css` is unlayered, so it beats Tailwind's layered utilities on the same
   element. Keep that in mind when a Tailwind class seems to be ignored on a shell element.
-- Phone-width collapse is owned by `Sidebar` (see ADR-003), not by a second mobile component.
+- Phone-width collapse is owned by `MobileNav` (see ADR-003); `Sidebar` is hidden below 768px.
 
 **Consequences.**
 - Good enough to demo and to review against the brief. **Not** covered: a screen-reader test,

@@ -23,14 +23,14 @@ The blueprint for the investor dashboard **shell**: which components exist, what
 | --- | --- | --- | --- |
 | Header | PREIshare name, the current page title (the page's only `<h1>`) and a static "Demo investor (placeholder, not signed in)" label. No user menu, avatar or sign-out | `Header` | Every dashboard page |
 | Navigation (desktop and tablet) | A vertical list of the four links with the current one highlighted | `Sidebar` (renders the links through `NavItems`) | Every dashboard page, from 768px wide |
-| Navigation (mobile) | The same four links behind a "Menu" button | `Sidebar` (the same component, in its narrow state) | Every dashboard page, below 768px wide |
+| Navigation (mobile) | The same links behind an "Open menu" / "Close menu" button | `MobileNav` | Every dashboard page, below 768px wide |
 | Main content | Where the current page renders; the page's only `<main>` | `AppShell` | Every dashboard page |
 | Metrics region | Summary number tiles and the holdings breakdown | `StatsCard`, `PortfolioSummary` | Home only |
 | Activity region | A short list of recent events | `RecentActivity` | Home only |
 
 `AppShell` is the frame that places Sidebar, Header and Main together. The metrics and activity regions live inside Main, on the Home page only.
 
-In words, top to bottom on a phone: brand and Menu button, then the page title, then the page content. On a laptop: a sidebar column on the left; to its right, the page title above the page content.
+In words, top to bottom on a phone: brand and menu button, then the page title, then the page content. On a laptop: a sidebar column on the left; to its right, the page title above the page content.
 
 ## 2. Component inventory
 
@@ -51,9 +51,15 @@ Props are written as name, plain-language type. "optional" means the parent may 
 - Props: none. The title comes from `navConfig`, so there is one source for it.
 
 **Sidebar**
-- Responsibility: renders the navigation, highlights the current page, and handles the phone-width collapse (the Menu button, whether it is open, and closing when the route changes).
+- Responsibility: the persistent navigation column for tablet and desktop (768px up); hidden below that. Renders the brand and the links.
 - Parent: AppShell.
 - Children: NavItems.
+- Props: `brandLabel` (text, optional; defaults to "PREIshare").
+
+**MobileNav**
+- Responsibility: phone-width navigation (below 768px). A toggle button whose text reads "Open menu" or "Close menu", with `aria-expanded` and `aria-controls`; the links are shown only while open. Owns the open/closed state and closes it when the route changes.
+- Parent: AppShell.
+- Children: NavItems (the same component Sidebar uses, so the links are identical).
 - Props: `brandLabel` (text, optional; defaults to "PREIshare").
 
 **NavItems**
@@ -101,7 +107,7 @@ Props are written as name, plain-language type. "optional" means the parent may 
 
 | Generic blueprint item | As built | Why |
 | --- | --- | --- |
-| `MobileNav` as a separate component | **Not built.** `Sidebar` owns the phone-width collapse. Its open/closed state is local to Sidebar, and it closes itself when the route changes | One component holds both states, so the two navs cannot drift apart or disagree about the links, and there is nothing for AppShell to coordinate. A separate `MobileNav` would be a new component with no extra requirement behind it. Revisit only if the mobile menu needs to become an overlay or drawer |
+| `MobileNav` as a separate component | **Built.** `Sidebar` is desktop and tablet only; `MobileNav` owns the phone menu and its open/closed state (local to MobileNav) | Each component has one job. Both read the same `NavItems`, so the links cannot drift apart. It was first built inside `Sidebar` and split out when this blueprint's named component was required. No drawer or overlay: the links expand in place |
 | `MetricCard` | Built as **`StatsCard`** | Same job: one reusable tile. The name was locked in `component-plan.md` before this blueprint, and renaming means updating both docs |
 | Header has a "user/placeholder label" | **Yes, as plain text only**: "Demo investor (placeholder, not signed in)". No menu, avatar, session object or sign-out | The label says it is not a real session, so it cannot imply working authentication |
 | Header takes `title` | **No props.** The title is read from `navConfig` | One source for the title, so it always equals the nav label |
@@ -130,7 +136,7 @@ Breakpoints are the width cutoffs where the layout changes. They are written out
 
 | Viewport | Width | Navigation | Page content |
 | --- | --- | --- | --- |
-| Mobile | below 768px | The sidebar stacks above the content. The links sit behind a "Menu" button (open and close; closes after you pick a page) | Single column. At 640px and up, stat cards go to 2 columns |
+| Mobile | below 768px | `MobileNav` stacks above the content. The links sit behind an "Open menu" / "Close menu" button (closes after you pick a page) | Single column. At 640px and up, stat cards go to 2 columns |
 | Tablet | 768px to 1023px | The sidebar is a persistent 16rem column on the left. It does not collapse at this size; that choice is made | Stat cards in 2 columns |
 | Desktop | 1024px and up | The same persistent 16rem sidebar | Stat cards in 3 columns |
 
@@ -148,6 +154,7 @@ Rules for anyone changing these:
 | AppShell | `src/components/dashboard/AppShell.tsx` |
 | Header | `src/components/dashboard/Header.tsx` |
 | Sidebar | `src/components/dashboard/Sidebar.tsx` |
+| MobileNav | `src/components/dashboard/MobileNav.tsx` |
 | NavItems | `src/components/dashboard/NavItems.tsx` |
 | navConfig | `src/components/dashboard/navConfig.ts` |
 | StatsCard | `src/components/dashboard/StatsCard.tsx` |
@@ -165,7 +172,7 @@ Rules for anyone changing these:
 - Any route beyond the four in the routing plan; no separate Activity page
 - Chart libraries, maps, PDF export
 - Editing holdings, editing the profile, or any action on a deal
-- A separate `MobileNav` component (see section 3) or a drawer or overlay
+- A drawer or overlay for the mobile menu (it expands in place)
 - A design-system package, new UI-kit dependencies, or animation-heavy UI
 
 ## 8. Checks for this blueprint

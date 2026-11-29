@@ -44,7 +44,8 @@ starter pages their own header and footer. No other routes exist.
 | Component | File | Job |
 | --- | --- | --- |
 | `AppShell` | `src/components/dashboard/AppShell.tsx` | The frame: sidebar, header, and the page's single `<main>` |
-| `Sidebar` | `src/components/dashboard/Sidebar.tsx` | Navigation; collapses behind a "Menu" button below 768px wide |
+| `Sidebar` | `src/components/dashboard/Sidebar.tsx` | Desktop and tablet navigation (768px and up) |
+| `MobileNav` | `src/components/dashboard/MobileNav.tsx` | Phone-width navigation behind an "Open menu" / "Close menu" button |
 | `NavItems` | `src/components/dashboard/NavItems.tsx` | Renders the four links and the current-page highlight |
 | `Header` | `src/components/dashboard/Header.tsx` | Shows the page title (the page's only `<h1>`) |
 | `navConfig` | `src/components/dashboard/navConfig.ts` | The only list of nav labels and paths |
