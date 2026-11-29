@@ -7,12 +7,9 @@
  * visible page title must match its nav label, so `title` equals `label`.
  */
 
-/** The four dashboard routes. Typed so a typo in a path fails typecheck. */
+/** The dashboard routes. Typed so a typo in a path fails typecheck. */
 export type DashboardPath =
   | '/dashboard'
-  | '/dashboard/portfolio'
-  | '/dashboard/deals'
-  | '/dashboard/profile'
 
 export type NavItemConfig = {
   readonly label: string
@@ -28,9 +25,6 @@ export type NavItemConfig = {
 
 export const dashboardNavItems: readonly NavItemConfig[] = [
   { label: 'Home', path: '/dashboard', title: 'Home', exact: true },
-  { label: 'Portfolio', path: '/dashboard/portfolio', title: 'Portfolio', exact: false },
-  { label: 'Deals', path: '/dashboard/deals', title: 'Deals', exact: false },
-  { label: 'Profile', path: '/dashboard/profile', title: 'Profile', exact: false },
 ]
 
 /** Strips one trailing slash so `/dashboard/` and `/dashboard` compare equal. */

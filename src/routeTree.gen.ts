@@ -14,9 +14,6 @@ import { Route as DashboardRouteRouteImport } from './routes/dashboard/route'
 import { Route as SiteIndexRouteImport } from './routes/_site/index'
 import { Route as SiteAboutRouteImport } from './routes/_site/about'
 import { Route as DashboardIndexRouteImport } from './routes/dashboard/index'
-import { Route as DashboardDealsRouteImport } from './routes/dashboard/deals'
-import { Route as DashboardPortfolioRouteImport } from './routes/dashboard/portfolio'
-import { Route as DashboardProfileRouteImport } from './routes/dashboard/profile'
 
 const SiteRoute = SiteRouteImport.update({
   id: '/_site',
@@ -42,36 +39,15 @@ const DashboardIndexRoute = DashboardIndexRouteImport.update({
   path: '/',
   getParentRoute: () => DashboardRouteRoute,
 } as any)
-const DashboardDealsRoute = DashboardDealsRouteImport.update({
-  id: '/deals',
-  path: '/deals',
-  getParentRoute: () => DashboardRouteRoute,
-} as any)
-const DashboardPortfolioRoute = DashboardPortfolioRouteImport.update({
-  id: '/portfolio',
-  path: '/portfolio',
-  getParentRoute: () => DashboardRouteRoute,
-} as any)
-const DashboardProfileRoute = DashboardProfileRouteImport.update({
-  id: '/profile',
-  path: '/profile',
-  getParentRoute: () => DashboardRouteRoute,
-} as any)
 
 export interface FileRoutesByFullPath {
   '/dashboard': typeof DashboardRouteRouteWithChildren
   '/': typeof SiteIndexRoute
   '/about': typeof SiteAboutRoute
-  '/dashboard/deals': typeof DashboardDealsRoute
-  '/dashboard/portfolio': typeof DashboardPortfolioRoute
-  '/dashboard/profile': typeof DashboardProfileRoute
   '/dashboard/': typeof DashboardIndexRoute
 }
 export interface FileRoutesByTo {
   '/about': typeof SiteAboutRoute
-  '/dashboard/deals': typeof DashboardDealsRoute
-  '/dashboard/portfolio': typeof DashboardPortfolioRoute
-  '/dashboard/profile': typeof DashboardProfileRoute
   '/': typeof SiteIndexRoute
   '/dashboard': typeof DashboardIndexRoute
 }
@@ -80,38 +56,19 @@ export interface FileRoutesById {
   '/dashboard': typeof DashboardRouteRouteWithChildren
   '/_site': typeof SiteRouteWithChildren
   '/_site/about': typeof SiteAboutRoute
-  '/dashboard/deals': typeof DashboardDealsRoute
-  '/dashboard/portfolio': typeof DashboardPortfolioRoute
-  '/dashboard/profile': typeof DashboardProfileRoute
   '/_site/': typeof SiteIndexRoute
   '/dashboard/': typeof DashboardIndexRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths:
-    | '/dashboard'
-    | '/'
-    | '/about'
-    | '/dashboard/deals'
-    | '/dashboard/portfolio'
-    | '/dashboard/profile'
-    | '/dashboard/'
+  fullPaths: '/dashboard' | '/' | '/about' | '/dashboard/'
   fileRoutesByTo: FileRoutesByTo
-  to:
-    | '/about'
-    | '/dashboard/deals'
-    | '/dashboard/portfolio'
-    | '/dashboard/profile'
-    | '/'
-    | '/dashboard'
+  to: '/about' | '/' | '/dashboard'
   id:
     | '__root__'
     | '/dashboard'
     | '/_site'
     | '/_site/about'
-    | '/dashboard/deals'
-    | '/dashboard/portfolio'
-    | '/dashboard/profile'
     | '/_site/'
     | '/dashboard/'
   fileRoutesById: FileRoutesById
@@ -158,41 +115,14 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof DashboardIndexRouteImport
       parentRoute: typeof DashboardRouteRoute
     }
-    '/dashboard/deals': {
-      id: '/dashboard/deals'
-      path: '/deals'
-      fullPath: '/dashboard/deals'
-      preLoaderRoute: typeof DashboardDealsRouteImport
-      parentRoute: typeof DashboardRouteRoute
-    }
-    '/dashboard/portfolio': {
-      id: '/dashboard/portfolio'
-      path: '/portfolio'
-      fullPath: '/dashboard/portfolio'
-      preLoaderRoute: typeof DashboardPortfolioRouteImport
-      parentRoute: typeof DashboardRouteRoute
-    }
-    '/dashboard/profile': {
-      id: '/dashboard/profile'
-      path: '/profile'
-      fullPath: '/dashboard/profile'
-      preLoaderRoute: typeof DashboardProfileRouteImport
-      parentRoute: typeof DashboardRouteRoute
-    }
   }
 }
 
 interface DashboardRouteRouteChildren {
-  DashboardDealsRoute: typeof DashboardDealsRoute
-  DashboardPortfolioRoute: typeof DashboardPortfolioRoute
-  DashboardProfileRoute: typeof DashboardProfileRoute
   DashboardIndexRoute: typeof DashboardIndexRoute
 }
 
 const DashboardRouteRouteChildren: DashboardRouteRouteChildren = {
-  DashboardDealsRoute: DashboardDealsRoute,
-  DashboardPortfolioRoute: DashboardPortfolioRoute,
-  DashboardProfileRoute: DashboardProfileRoute,
   DashboardIndexRoute: DashboardIndexRoute,
 }
 
