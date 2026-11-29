@@ -17,6 +17,18 @@
   --dash-gap: 1rem;
   --dash-touch-min: 44px;
   --dash-focus: var(--lagoon-deep);
+  --dash-card-bg: #d3e6dc;
+}
+
+/* Same dark switch as src/styles.css: an explicit dark theme, or a dark system unless light is forced. */
+:root[data-theme="dark"] {
+  --dash-card-bg: #16313a;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --dash-card-bg: #16313a;
+  }
 }
 
 /* Shell layout */

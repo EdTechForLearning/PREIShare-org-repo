@@ -34,7 +34,7 @@ export function ProfileCard({ profile }: ProfileCardProps) {
   return (
     <section
       aria-labelledby={headingId}
-      className="max-w-xl rounded-xl border border-[var(--line)] bg-white/60 p-4"
+      className="max-w-xl rounded-xl border border-[var(--line)] bg-[color:var(--dash-card-bg)] p-4"
     >
       <div className="flex items-baseline justify-between gap-3">
         <h2 id={headingId} className="m-0 text-base font-semibold text-[var(--sea-ink)]">

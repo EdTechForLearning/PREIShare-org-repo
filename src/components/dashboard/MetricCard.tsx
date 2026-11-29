@@ -22,7 +22,7 @@ export function MetricCard({ label, value, hint }: MetricCardProps) {
   return (
     <article
       aria-labelledby={labelId}
-      className="rounded-xl border border-[var(--line)] bg-white/60 p-4"
+      className="rounded-xl border border-[var(--line)] bg-[color:var(--dash-card-bg)] p-4"
     >
       <p id={labelId} className="m-0 text-sm text-[var(--sea-ink-soft)]">
         {label}
