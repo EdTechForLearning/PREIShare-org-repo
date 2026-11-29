@@ -76,9 +76,27 @@
 }
 
 .dashboard-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem 1rem;
   padding: 1rem;
   border-bottom: 1px solid var(--line);
   background: var(--header-bg);
+}
+
+.header-brand {
+  margin: 0;
+  font-size: 0.75rem;
+  font-weight: 600;
+  color: var(--sea-ink-soft);
+}
+
+.header-user-placeholder {
+  margin: 0;
+  font-size: 0.875rem;
+  color: var(--sea-ink-soft);
 }
 
 .header-title {
