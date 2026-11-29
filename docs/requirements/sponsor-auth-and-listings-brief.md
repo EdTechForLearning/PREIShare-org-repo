@@ -103,7 +103,7 @@ Each item can be checked by a person using the running app or by inspecting the 
 
 ## 8. Open questions
 
-1. **Sponsor versus investor.** The existing dashboard is an investor dashboard. Is the sponsor's protected area the same `/dashboard` area, a section within it, or a separate area? This brief assumes the sponsor uses the existing `/dashboard` layout as the guarded area, and that the investor home stays mock. Confirm before routes are planned.
+1. **Sponsor versus investor. Decided (2026-11-29): the sponsor uses the existing `/dashboard` layout as the guarded area.** The investor home stays mock. Revisit if sponsor and investor areas need to separate later.
 2. **Where the owner lives.** `InvestorListing` has no owner. The data model step must decide how a listing records its sponsor, and how much of the existing listing shape (contacts, ownership, financial summary) is stored this sprint. This brief only requires that every listing has an owner.
 3. **Email confirmation.** Does a new sponsor have to confirm their email before signing in? This affects the sign-up flow and how it is demonstrated.
 4. **Minimum listing fields.** Which fields must a sponsor enter to create a listing this sprint? A smaller set than the full `InvestorListing` is acceptable if the rest stays empty or optional.
