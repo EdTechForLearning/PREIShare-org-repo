@@ -1,4 +1,5 @@
 import type { ReactNode } from 'react'
+import { MobileNav } from './MobileNav'
 import { Sidebar } from './Sidebar'
 import { Header } from './Header'
 
@@ -7,7 +8,8 @@ type AppShellProps = {
 }
 
 /**
- * Shared investor chrome: sidebar + header + one main content region.
+ * Shared investor chrome: sidebar (desktop), mobile nav (phone), header and one
+ * main content region.
  *
  * This is the only <main> landmark on a /dashboard/* page. Child route pages
  * must not render their own <main>, or the page would end up with two.
@@ -21,6 +23,7 @@ type AppShellProps = {
 export function AppShell({ children }: AppShellProps) {
   return (
     <div className="app-shell">
+      <MobileNav />
       <Sidebar />
       <div className="app-shell-main-column">
         <Header />

@@ -3,13 +3,13 @@
   Loaded from src/styles.css, the same global entry the root route links.
 
   Breakpoints (media queries cannot read CSS variables, so they repeat here):
-    below 768px    sidebar stacks above the content; menu button toggles the links
-    768px and up   sidebar is a persistent left column
+    below 768px    MobileNav stacks above the content; its button toggles the links
+    768px and up   Sidebar is a persistent left column; MobileNav is hidden
     640px / 1024px card grid goes 1 -> 2 -> 3 columns
   The sidebar only takes width from 768px, so 3 columns at 1024px leaves each
   card about 240px.
 
-  Class names match the real markup in src/components/layout/ and the home page.
+  Class names match the real markup in src/components/dashboard/.
 */
 
 :root {
@@ -34,13 +34,6 @@
   background: var(--surface);
 }
 
-.sidebar-bar {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 0.75rem;
-}
-
 .sidebar-brand {
   padding: 0.5rem 0.75rem;
   font-size: 1.125rem;
@@ -52,8 +45,22 @@
   margin-top: 0.5rem;
 }
 
-.sidebar-toggle {
+.mobile-nav {
   display: none;
+  padding: 1rem 0.75rem;
+  border-bottom: 1px solid var(--line);
+  background: var(--surface);
+}
+
+.mobile-nav-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+}
+
+.mobile-nav-toggle {
+  display: inline-flex;
   align-items: center;
   min-height: var(--dash-touch-min);
   min-width: var(--dash-touch-min);
@@ -118,7 +125,7 @@
   }
 }
 
-/* Phone: stack the sidebar above the content, links behind the menu button */
+/* Phone: MobileNav stacks above the content; the sidebar is hidden */
 
 @media (max-width: 767px) {
   .app-shell {
@@ -126,18 +133,11 @@
   }
 
   .dashboard-sidebar {
-    width: 100%;
-    border-right: 0;
-    border-bottom: 1px solid var(--line);
-  }
-
-  .sidebar-toggle {
-    display: inline-flex;
-  }
-
-  /* display:none, not a zero max-height, so closed links leave the tab order. */
-  .dashboard-sidebar[data-open="false"] .sidebar-nav-region {
     display: none;
+  }
+
+  .mobile-nav {
+    display: block;
   }
 }
 
