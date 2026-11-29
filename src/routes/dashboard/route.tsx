@@ -1,5 +1,5 @@
 import { Outlet, createFileRoute } from '@tanstack/react-router'
-import { AppShell } from '../components/layout/AppShell'
+import { AppShell } from '../../components/layout/AppShell'
 
 /**
  * Parent layout route for every /dashboard/* page.
