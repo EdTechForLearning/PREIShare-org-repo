@@ -25,7 +25,7 @@ The blueprint for the investor dashboard **shell**: which components exist, what
 | Navigation (desktop and tablet) | A vertical list of the four links with the current one highlighted | `Sidebar` (renders the links through `NavItems`) | Every dashboard page, from 768px wide |
 | Navigation (mobile) | The same links behind an "Open menu" / "Close menu" button | `MobileNav` | Every dashboard page, below 768px wide |
 | Main content | Where the current page renders; the page's only `<main>` | `AppShell` | Every dashboard page |
-| Metrics region | Summary number tiles and the holdings breakdown | `StatsCard`, `PortfolioSummary` | Home only |
+| Metrics region | Summary number tiles and the holdings breakdown | `MetricCard`, `PortfolioSummary` | Home only |
 | Activity region | A short list of recent events | `RecentActivity` | Home only |
 
 `AppShell` is the frame that places Sidebar, Header and Main together. The metrics and activity regions live inside Main, on the Home page only.
@@ -73,20 +73,20 @@ Props are written as name, plain-language type. "optional" means the parent may 
 
 ### Home widgets (in `src/components/dashboard/`)
 
-**StatsCard** (the reusable metric tile; the blueprint name for it is `MetricCard`)
+**MetricCard** (the reusable metric tile; first built under the name `StatsCard`)
 - Responsibility: shows one headline number. Home uses three: total portfolio value, number of holdings, open deals. Renders its own "Mock data" label.
 - Parent: the Home page.
 - Props: `label` (text), `value` (text, already formatted, such as "$543,000"), `hint` (text, optional).
 
 **PortfolioSummary**
-- Responsibility: how holdings break down by property type. Shows no total value (a StatsCard does) and no individual holdings (the table does).
+- Responsibility: how holdings break down by property type. Shows no total value (a MetricCard does) and no individual holdings (the table does).
 - Parent: the Home page.
-- Props: `rows` (list of items, each with `id` (text), `label` (text) and `holdingCount` (number)).
+- Props: `rows` (list of items, each with `id` (text), `label` (text) and `holdingCount` (number)); `emptyMessage` (text, optional).
 
 **RecentActivity**
 - Responsibility: a list of about five recent events. Renders its own "Mock data" label.
 - Parent: the Home page.
-- Props: `items` (list of items, each with `id` (text), `title` (text), `detail` (text), `date` (machine-readable date text) and `dateLabel` (readable date text)).
+- Props: `items` (list of items, each with `id` (text), `title` (text), `detail` (text), `date` (machine-readable date text) and `dateLabel` (readable date text)); `emptyMessage` (text, optional).
 
 ### Page-level components (in `src/components/dashboard/`)
 
@@ -108,7 +108,7 @@ Props are written as name, plain-language type. "optional" means the parent may 
 | Generic blueprint item | As built | Why |
 | --- | --- | --- |
 | `MobileNav` as a separate component | **Built.** `Sidebar` is desktop and tablet only; `MobileNav` owns the phone menu and its open/closed state (local to MobileNav) | Each component has one job. Both read the same `NavItems`, so the links cannot drift apart. It was first built inside `Sidebar` and split out when this blueprint's named component was required. No drawer or overlay: the links expand in place |
-| `MetricCard` | Built as **`StatsCard`** | Same job: one reusable tile. The name was locked in `component-plan.md` before this blueprint, and renaming means updating both docs |
+| `MetricCard` | **Built as `MetricCard`** | It was first named `StatsCard` (the name in `component-plan.md`) and renamed to match this blueprint. Same job: one reusable tile |
 | Header has a "user/placeholder label" | **Yes, as plain text only**: "Demo investor (placeholder, not signed in)". No menu, avatar, session object or sign-out | The label says it is not a real session, so it cannot imply working authentication |
 | Header takes `title` | **No props.** The title is read from `navConfig` | One source for the title, so it always equals the nav label |
 | Sidebar takes `items` | **No such prop.** Items are read from `navConfig` | Only one list of nav items may exist |
@@ -120,7 +120,7 @@ Props are written as name, plain-language type. "optional" means the parent may 
 
 Inside the shell's main region, in order:
 
-1. A row of three `StatsCard`s: total portfolio value, number of holdings, open deals.
+1. A row of three `MetricCard`s: total portfolio value, number of holdings, open deals.
 2. `PortfolioSummary`: the breakdown by property type.
 3. `RecentActivity`: about five items.
 
@@ -128,7 +128,7 @@ The Home route file in `src/routes/dashboard/index.tsx` imports the placeholder 
 
 The other pages: Portfolio is one `PortfolioTable`; Deals is one `DealsList`; Profile is one `ProfileCard`.
 
-**Empty states:** `PortfolioTable` and `DealsList` accept an optional `emptyMessage`. The Home widgets have no empty-message prop, because Home placeholder data is always present this sprint. Add one when a widget can genuinely have no data.
+**Empty states:** `PortfolioTable`, `DealsList`, `PortfolioSummary` and `RecentActivity` each accept an optional `emptyMessage`, shown instead of an empty list (each has a plain default). `MetricCard` always has a value.
 
 ## 5. Responsive behavior
 
@@ -157,7 +157,7 @@ Rules for anyone changing these:
 | MobileNav | `src/components/dashboard/MobileNav.tsx` |
 | NavItems | `src/components/dashboard/NavItems.tsx` |
 | navConfig | `src/components/dashboard/navConfig.ts` |
-| StatsCard | `src/components/dashboard/StatsCard.tsx` |
+| MetricCard | `src/components/dashboard/MetricCard.tsx` |
 | PortfolioSummary | `src/components/dashboard/PortfolioSummary.tsx` |
 | RecentActivity | `src/components/dashboard/RecentActivity.tsx` |
 | PortfolioTable | `src/components/dashboard/PortfolioTable.tsx` |

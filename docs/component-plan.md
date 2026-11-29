@@ -41,8 +41,8 @@ place per page.
 
 | Component | Responsibility | Used on | Must NOT do |
 | --- | --- | --- | --- |
-| `StatsCard` | Shows one headline metric: a label, a value, and a "Mock data" label. Home uses three: total portfolio value, number of holdings, open deals count | Dashboard home | Compute its own value, fetch data, or show more than one metric |
-| `PortfolioSummary` | Shows how holdings break down by property type (for example 2 multifamily, 1 office), with a "Mock data" label | Dashboard home | Repeat the total portfolio value (that belongs to a `StatsCard`); list individual holdings (that belongs to `PortfolioTable`) |
+| `MetricCard` (first named `StatsCard`) | Shows one headline metric: a label, a value, and a "Mock data" label. Home uses three: total portfolio value, number of holdings, open deals count | Dashboard home | Compute its own value, fetch data, or show more than one metric |
+| `PortfolioSummary` | Shows how holdings break down by property type (for example 2 multifamily, 1 office), with a "Mock data" label | Dashboard home | Repeat the total portfolio value (that belongs to a `MetricCard`); list individual holdings (that belongs to `PortfolioTable`) |
 | `RecentActivity` | Lists about five mock recent events, with a "Mock data" label | Dashboard home | Link to pages outside the four in the IA; include navigation |
 
 ## Page-level components
@@ -66,7 +66,7 @@ place per page.
 
 | Page | Components inside `AppShell` |
 | --- | --- |
-| Home `/dashboard` | `StatsCard` ×3, `PortfolioSummary`, `RecentActivity` |
+| Home `/dashboard` | `MetricCard` ×3, `PortfolioSummary`, `RecentActivity` |
 | Portfolio `/dashboard/portfolio` | `PortfolioTable` |
 | Deals `/dashboard/deals` | `DealsList` |
 | Profile `/dashboard/profile` | `ProfileCard` |
@@ -81,7 +81,7 @@ pages without components, and components without pages. Fixes applied:
 
 | Problem found | Fix |
 | --- | --- |
-| `PortfolioSummary` and the "total portfolio value" `StatsCard` both showed total value | `PortfolioSummary` now shows only the breakdown by property type |
+| `PortfolioSummary` and the "total portfolio value" `MetricCard` both showed total value | `PortfolioSummary` now shows only the breakdown by property type |
 | Who builds the "Mock data" label was unassigned | Each data-showing component owns its own label; no extra component added |
 | `Header` had a "user/placeholder area" that invites a user menu or sign-out button | Replaced by a static text label, "Demo investor (placeholder, not signed in)". No menu, avatar or sign-out |
 | Page title and nav label could drift | Both read from `navConfig` |
