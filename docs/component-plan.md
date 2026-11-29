@@ -15,11 +15,10 @@ All dashboard components live in **`src/components/dashboard/`**, not directly i
 `src/routes/__root.tsx`. Putting the dashboard `Header` in its own folder keeps the
 locked component name without overwriting or shadowing the starter file.
 
-**As built:** the widgets and page-level components are in `src/components/dashboard/`,
-as planned. The layout components (`AppShell`, `Sidebar`, `Header`) and `navConfig.ts`
-ended up in `src/components/layout/` instead, next to a small helper, `NavItems.tsx`,
-that `Sidebar` uses to render the links. The dashboard `Header` still does not collide
-with the starter `src/components/Header.tsx`.
+**As built:** everything is in `src/components/dashboard/`, as planned: the widgets, the
+layout components (`AppShell`, `Sidebar`, `Header`), `navConfig.ts`, and a small helper,
+`NavItems.tsx`, that `Sidebar` uses to render the links. The dashboard `Header` does not
+collide with the starter `src/components/Header.tsx`.
 
 ## Data rule: pages own data, components only display it
 
@@ -34,7 +33,7 @@ place per page.
 | --- | --- | --- | --- |
 | `AppShell` | Arranges `Sidebar`, `Header`, and the main content region into one responsive frame | All four `/dashboard` pages, via the parent layout route | Render any page widget, hold mock data, or define nav items |
 | `Sidebar` | Renders the nav items from `navConfig`, highlights the active one, and collapses or stacks at phone width | `AppShell` | Define its own list of labels or paths; show the page title |
-| `Header` | Shows the current page title, looked up from `navConfig` by URL | `AppShell` | Render nav links; show a user menu, avatar, or sign-out control |
+| `Header` | Shows the current page title, looked up from `navConfig` by URL | `AppShell` | Render nav links; show a user menu, avatar, or sign-out control (a static, labeled demo-user text is allowed) |
 | `navConfig` | The single list of nav labels and paths: Home `/dashboard`, Portfolio `/dashboard/portfolio`, Deals `/dashboard/deals`, Profile `/dashboard/profile` | `Sidebar` and `Header` | Contain any route not in `docs/dashboard-ia.md`; render anything (it is data, not a component) |
 
 ## Dashboard home widgets
@@ -83,7 +82,7 @@ pages without components, and components without pages. Fixes applied:
 | --- | --- |
 | `PortfolioSummary` and the "total portfolio value" `StatsCard` both showed total value | `PortfolioSummary` now shows only the breakdown by property type |
 | Who builds the "Mock data" label was unassigned | Each data-showing component owns its own label; no extra component added |
-| `Header` had a "user/placeholder area" that invites a user menu or sign-out button | Removed; `Header` shows the page title only |
+| `Header` had a "user/placeholder area" that invites a user menu or sign-out button | Replaced by a static text label, "Demo investor (placeholder, not signed in)". No menu, avatar or sign-out |
 | Page title and nav label could drift | Both read from `navConfig` |
 | `ProfileCard` listed "preferences", which the brief never asked for | Removed; fields now match the brief exactly |
 | Deals described as "open / featured"; "featured" is not in the brief | Reduced to open deals, with the status rule defined in the IA |

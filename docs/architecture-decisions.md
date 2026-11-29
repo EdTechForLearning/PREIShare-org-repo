@@ -65,13 +65,13 @@ navigation).
 landmark, pages tend to add their own `<main>` and `<h1>`, and screen-reader users get
 duplicates.
 
-**Decision.** `src/components/layout/AppShell.tsx` renders `Sidebar`, `Header` and
+**Decision.** `src/components/dashboard/AppShell.tsx` renders `Sidebar`, `Header` and
 the **only** `<main>` (`id="main-content"`) on a dashboard page.
-`src/components/layout/Header.tsx` renders the **only** `<h1>`, taking the title from
+`src/components/dashboard/Header.tsx` renders the **only** `<h1>`, taking the title from
 `navConfig`. `AppShell` takes no title prop, so there is one source for the title. `Sidebar`
 owns the phone-width collapse (a "Menu" button with `aria-expanded` and
 `aria-controls`; it closes when the route changes); there is no separate mobile-nav
-component. The dashboard `Header` has no user menu, avatar or sign-out control.
+component. The dashboard `Header` shows the page title, the PREIshare name and a static "Demo investor (placeholder, not signed in)" label. It has no user menu, avatar or sign-out control.
 
 **Consequences.**
 - Page files in `src/routes/dashboard/` must not render `<main>` or `<h1>`.
@@ -82,8 +82,8 @@ component. The dashboard `Header` has no user menu, avatar or sign-out control.
 **Do not rip out:** the single-owner rule for `<main>` and `<h1>`. If you replace
 `AppShell`, keep that property.
 
-**Layout of the code:** these files live in `src/components/layout/`. The component
-plan originally said `src/components/dashboard/`; it has been corrected to match.
+**Layout of the code:** the shell files live in `src/components/dashboard/`, beside the page widgets, as the
+component plan originally said. They briefly lived in `src/components/layout/` and were moved back.
 
 ---
 
@@ -94,7 +94,7 @@ plan originally said `src/components/dashboard/`; it has been corrected to match
 **Context.** The brief requires the page title to match the nav label, and the current
 page to be highlighted. Two hand-kept lists would drift.
 
-**Decision.** `src/components/layout/navConfig.ts` is the only place that lists the four
+**Decision.** `src/components/dashboard/navConfig.ts` is the only place that lists the four
 nav items (`label`, `path`, `title`, `exact`). `NavItems` renders links from it and `Header`
 looks up the title from it. `DashboardPath` is a union type, so a mistyped path fails
 `npm run typecheck`. Home is `exact: true`, because every dashboard path starts with

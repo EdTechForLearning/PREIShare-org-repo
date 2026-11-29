@@ -47,7 +47,7 @@ __root.tsx                       document only (html, head, body)
     └── dashboard/profile.tsx    /dashboard/profile    Profile
 ```
 
-Four dashboard pages, one layout. The nav labels and paths are listed only in `src/components/layout/navConfig.ts`, so adding a page means a route file plus one entry there.
+Four dashboard pages, one layout. The nav labels and paths are listed only in `src/components/dashboard/navConfig.ts`, so adding a page means a route file plus one entry there.
 
 ## 3. File map and requirement trace
 

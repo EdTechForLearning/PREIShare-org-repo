@@ -110,7 +110,7 @@ Things a drafting assistant or coding agent tends to add, and the decision for e
 | Tempting addition | Decision |
 | --- | --- |
 | "Signed-in user" wording, login or signup pages, route guards | **No.** There is no sign-in this sprint. The actor is an investor viewing demo content |
-| User name, avatar or account dropdown in the header | **No.** Moved to Later. It implies authentication. The header shows branding and the page title only |
+| User name, avatar or account dropdown in the header | **No** menu, avatar or dropdown. A single static label, "Demo investor (placeholder, not signed in)", is allowed because it says plainly that nobody is signed in |
 | Wire transfers, funding, withdrawals, payments | **No.** Later |
 | Tax reports or exports, document vault | **No.** Later |
 | Live prices, crypto or stock ticker, market data | **No.** Not a product goal |

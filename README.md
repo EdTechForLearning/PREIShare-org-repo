@@ -70,7 +70,7 @@ There is no test script, lint script, or CI pipeline yet.
 | `src/routes/__root.tsx` | The root document (html, head, body). It renders no header or footer. |
 | `src/routes/_site.tsx` | Layout for the starter pages (`/`, `/about`): starter header and footer. Its pages are in `src/routes/_site/`. |
 | `src/routes/dashboard/route.tsx` | Layout for every `/dashboard/*` page: renders `AppShell`. |
-| `src/components/layout/` | `AppShell`, `Sidebar`, `Header`, `NavItems`, and `navConfig.ts` (the one list of nav labels and paths). |
+| `src/components/dashboard/` | The shell (`AppShell`, `Sidebar`, `Header`, `NavItems`, and `navConfig.ts`, the one list of nav labels and paths) and the page widgets. |
 | `src/components/dashboard/` | The page widgets: `StatsCard`, `PortfolioSummary`, `RecentActivity`, `PortfolioTable`, `DealsList`, `ProfileCard`. |
 | `src/fixtures/` | Mock data: `dashboard-mock.ts` (holdings, profile, activity) and `sample-investor-listings.ts` (deals). |
 | `src/types/` | Shared TypeScript types for investor listings. Import from `src/types/index.ts`. |

@@ -21,7 +21,7 @@ The blueprint for the investor dashboard **shell**: which components exist, what
 
 | Region | Role | Component that owns it | Shown where |
 | --- | --- | --- | --- |
-| Header | Page title for the current route (the page's only `<h1>`). No user menu, avatar or sign-out | `Header` | Every dashboard page |
+| Header | PREIshare name, the current page title (the page's only `<h1>`) and a static "Demo investor (placeholder, not signed in)" label. No user menu, avatar or sign-out | `Header` | Every dashboard page |
 | Navigation (desktop and tablet) | A vertical list of the four links with the current one highlighted | `Sidebar` (renders the links through `NavItems`) | Every dashboard page, from 768px wide |
 | Navigation (mobile) | The same four links behind a "Menu" button | `Sidebar` (the same component, in its narrow state) | Every dashboard page, below 768px wide |
 | Main content | Where the current page renders; the page's only `<main>` | `AppShell` | Every dashboard page |
@@ -36,7 +36,7 @@ In words, top to bottom on a phone: brand and Menu button, then the page title, 
 
 Props are written as name, plain-language type. "optional" means the parent may leave it out.
 
-### Layout components (in `src/components/layout/`)
+### Layout components (in `src/components/dashboard/`)
 
 **AppShell**
 - Responsibility: the outer frame. Arranges Sidebar, Header and the main region, and owns the single `<main id="main-content">`.
@@ -45,7 +45,7 @@ Props are written as name, plain-language type. "optional" means the parent may 
 - Props: `children` (the page content to show in main).
 
 **Header**
-- Responsibility: shows the current page title, looked up from the nav list by URL. Owns the only `<h1>`.
+- Responsibility: shows the PREIshare name, the current page title (looked up from the nav list by URL) and the static demo-user label. Owns the only `<h1>`.
 - Parent: AppShell.
 - Children: none.
 - Props: none. The title comes from `navConfig`, so there is one source for it.
@@ -103,12 +103,12 @@ Props are written as name, plain-language type. "optional" means the parent may 
 | --- | --- | --- |
 | `MobileNav` as a separate component | **Not built.** `Sidebar` owns the phone-width collapse. Its open/closed state is local to Sidebar, and it closes itself when the route changes | One component holds both states, so the two navs cannot drift apart or disagree about the links, and there is nothing for AppShell to coordinate. A separate `MobileNav` would be a new component with no extra requirement behind it. Revisit only if the mobile menu needs to become an overlay or drawer |
 | `MetricCard` | Built as **`StatsCard`** | Same job: one reusable tile. The name was locked in `component-plan.md` before this blueprint, and renaming means updating both docs |
-| Header has a "user/placeholder label" | **No.** Header shows the page title only | A user label implies authentication, which is out of scope (brief §8) |
+| Header has a "user/placeholder label" | **Yes, as plain text only**: "Demo investor (placeholder, not signed in)". No menu, avatar, session object or sign-out | The label says it is not a real session, so it cannot imply working authentication |
 | Header takes `title` | **No props.** The title is read from `navConfig` | One source for the title, so it always equals the nav label |
 | Sidebar takes `items` | **No such prop.** Items are read from `navConfig` | Only one list of nav items may exist |
 | `PortfolioSummary` takes `headline`, `summaryLines`, `emptyMessage` | Takes `rows` only | A breakdown by property type; the page computes the rows. A free-text headline invites hard-coded copy and numbers inside the component |
 | `RecentActivity` item field `timestamp` | `date` plus `dateLabel` | One value is machine-readable for the `<time>` element, the other is formatted for people |
-| Components all in `src/components/dashboard/` | Layout components in `src/components/layout/`, widgets in `src/components/dashboard/` | Keeps the shell separate from page widgets. The dashboard `Header` also does not collide with the starter `src/components/Header.tsx` |
+| Components all in `src/components/dashboard/` | **Same.** Shell files and widgets share the folder | The dashboard `Header` does not collide with the starter `src/components/Header.tsx` |
 
 ## 4. Composition: the Home page (`/dashboard`)
 
@@ -145,11 +145,11 @@ Rules for anyone changing these:
 
 | Component | File |
 | --- | --- |
-| AppShell | `src/components/layout/AppShell.tsx` |
-| Header | `src/components/layout/Header.tsx` |
-| Sidebar | `src/components/layout/Sidebar.tsx` |
-| NavItems | `src/components/layout/NavItems.tsx` |
-| navConfig | `src/components/layout/navConfig.ts` |
+| AppShell | `src/components/dashboard/AppShell.tsx` |
+| Header | `src/components/dashboard/Header.tsx` |
+| Sidebar | `src/components/dashboard/Sidebar.tsx` |
+| NavItems | `src/components/dashboard/NavItems.tsx` |
+| navConfig | `src/components/dashboard/navConfig.ts` |
 | StatsCard | `src/components/dashboard/StatsCard.tsx` |
 | PortfolioSummary | `src/components/dashboard/PortfolioSummary.tsx` |
 | RecentActivity | `src/components/dashboard/RecentActivity.tsx` |
