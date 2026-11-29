@@ -33,7 +33,7 @@ now. Real balances, real deals, and personal accounts come in later sprints.
 | `/dashboard/profile` | Profile | Read-only card: name, email, phone, investor-since date | `src/routes/dashboard/profile.tsx` |
 | `/` and `/about` | (starter pages) | The original starter app, unchanged in content, with the starter header and footer | `src/routes/_site/index.tsx`, `src/routes/_site/about.tsx` |
 
-`src/routes/dashboard.tsx` is the layout shared by the four dashboard pages. They show
+`src/routes/dashboard/route.tsx` is the layout shared by the four dashboard pages. They show
 only the dashboard chrome (sidebar and dashboard header). `src/routes/_site.tsx` gives the
 starter pages their own header and footer. No other routes exist.
 
@@ -174,7 +174,7 @@ In suggested order, with why:
 3. **Decide the data model, then validate at the boundary.** Add a holdings type to
    `src/types/`, and add runtime validation (the "Known holes" backlog) where data enters the app.
 4. **Supabase auth and protected routes.** Replace the `src/lib/user.ts` stub, guard the
-   routes under `src/routes/dashboard.tsx`, and show the signed-in investor in the
+   routes under `src/routes/dashboard/route.tsx`, and show the signed-in investor in the
    profile and header. Note `docs/dashboard-ia.md` says no auth guard *this sprint*; that
    rule ends here.
 5. **Replace mocks with live data.** Swap `src/fixtures/dashboard-mock.ts` and the sample

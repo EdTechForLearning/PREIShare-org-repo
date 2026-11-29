@@ -40,7 +40,7 @@ Props are written as name, plain-language type. "optional" means the parent may 
 
 **AppShell**
 - Responsibility: the outer frame. Arranges Sidebar, Header and the main region, and owns the single `<main id="main-content">`.
-- Parent: the dashboard layout route, `src/routes/dashboard.tsx`.
+- Parent: the dashboard layout route, `src/routes/dashboard/route.tsx`.
 - Children: Sidebar, Header, and the page content passed to it.
 - Props: `children` (the page content to show in main).
 
