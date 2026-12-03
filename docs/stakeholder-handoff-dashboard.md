@@ -6,7 +6,7 @@
 **Prepared by:** Isaac B (drafted with Claude Code from the repo's documents and route files)
 **Repo state described:** `main` at 6407532
 
-**In one line:** the dashboard home works as a responsive shell with clearly labeled placeholder data. Sponsors can sign up, sign in and sign out, and `/dashboard` is protected; the data on it is still placeholder, and only the Home page exists on `main` (the other three planned pages are preserved at a git tag; see section 4).
+**In one line:** the dashboard home works as a responsive shell with clearly labeled placeholder data. Sponsors can sign up, sign in and sign out, and `/dashboard` is protected; the data on it is still placeholder, and signed-in sponsors can add and view their own property listings, which are real data in Postgres. Of the original four investor pages only Home exists on `main` (the other three are preserved at a git tag; see section 4).
 
 ## 1. Demo today
 
@@ -56,7 +56,7 @@ So the next topic does not re-argue them. Sources: [dashboard-routing-plan.md](d
 ## 4. Known limitations
 
 - **Mock data only.** Metrics, breakdown and activity come from `src/fixtures/`, not a database. Nothing here is connected to Supabase or PostgreSQL.
-- **Authentication is new and only lightly checked.** Sign-up, sign-in and sign-out work against Supabase Auth, and the dashboard checks the session on the server. The dashboard content itself is still the same mock data for every signed-in sponsor, and listings are not built. `src/lib/user.ts` is an unused stub.
+- **Authentication is new and only lightly checked.** Sign-up, sign-in and sign-out work against Supabase Auth, and the dashboard checks the session on the server. The dashboard content itself is still the same mock data for every signed-in sponsor, and the new sponsor listings pages (`/dashboard/listings`, `/dashboard/listings/new`) are real, per-sponsor data. Listings cannot yet be edited or deleted from the screen, and the two-account separation was tested through the server functions and the pages. `src/lib/user.ts` is an unused stub.
 - **Read-only.** No forms or actions that save anything.
 - **Only the Home page is on `main`.** Portfolio, Deals and Profile were removed to meet a route-tree requirement. The full four-page shell, with its verification and handoff documents, is preserved at git tag `sprint3-shell` (bb43cdb). Several documents still describe four pages: `docs/dashboard-routing-plan.md`, `docs/component-plan.md`, `docs/dashboard-ia.md`, `docs/preishare-dashboard-requirements.md` section 3, `docs/verification-checklist.md` and `docs/sprint3-handoff.md`. Treat them as describing the tagged version, and bring them in line with whichever version is chosen.
 - **Unused components remain.** `PortfolioTable`, `DealsList` and `ProfileCard` are built and typechecked but no route uses them.

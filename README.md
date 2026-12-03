@@ -6,7 +6,7 @@ The PREIshare investor dashboard, Sprint 3. Built with TanStack Start (a full-st
 React framework with file-based routing) and TypeScript.
 
 This sprint is a **shell only**: layout, navigation, and four investor pages filled
-with labeled mock data. Sponsors can sign up and sign in (Supabase Auth), and `/dashboard` requires a session; the dashboard numbers are still mock data and no listings screens exist yet.
+with labeled mock data. Sponsors can sign up and sign in (Supabase Auth), and `/dashboard` requires a session; the dashboard home numbers are still mock data. Signed-in sponsors can add and view their own property listings, which are stored in Postgres.
 
 - Sprint handoff (what shipped, demo script, limits): [docs/sprint3-handoff.md](docs/sprint3-handoff.md)
 - Why it is built this way: [docs/architecture-decisions.md](docs/architecture-decisions.md)
@@ -39,7 +39,9 @@ The repository uses npm (`package-lock.json` is committed). Do not mix in pnpm o
 | URL | What it is |
 | --- | --- |
 | `/dashboard` | Dashboard home: three stat cards, portfolio summary, recent activity |
-| `/dashboard/portfolio` | Table of mock holdings |
+| `/dashboard/listings` | The signed-in sponsor's own property listings (real data from Postgres), with an empty state |
+| `/dashboard/listings/new` | Form to add a listing |
+| `/dashboard/portfolio` | (Sprint 3 shell only; see the note at the top) Table of mock holdings |
 | `/dashboard/deals` | List of open deals from the sample listings |
 | `/dashboard/profile` | Mock investor profile card |
 | `/` and `/about` | The original starter pages, with the starter header and footer |
