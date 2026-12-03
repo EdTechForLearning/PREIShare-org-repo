@@ -31,8 +31,9 @@ and do not present the expected result as already verified.
 
 ### 1. Sign in as Investor A
 
-- **Do:** Open the existing login page, enter Investor A's prepared account
-  details, and click **Sign in**. Do not show or record the credentials.
+- **Do:** While signed out, open `/saved`; the existing route redirects to the
+  existing login page. Enter Investor A's prepared account details and click
+  **Sign in**. Do not show or record the credentials.
 - **Expected:** The page is headed **Sponsor login**, has **Email** and
   **Password** fields, and the button says **Sign in** (or **Signing in…**
   while submitting). On successful sign-in, continue in that account's
@@ -137,19 +138,19 @@ and do not present the expected result as already verified.
 
 | Demo beat | Action or visible control | Existing source file path |
 |---|---|---|
-| 1. Sign in as Investor A | **Email**, **Password**, **Sign in** | `src/routes/login.tsx` |
+| 1. Sign in as Investor A | Open `/saved`; signed-out visitors are redirected to the existing login page; use **Email**, **Password**, **Sign in** | `src/routes/saved.tsx` |
 | 2. Find an existing property | Existing property card and listing details | `src/components/listings/ListingCard.tsx` |
 | 3. Save the property | **Save**, then expected **Saved — Remove** state | `src/components/listings/SavePropertyButton.tsx`; `src/components/listings/ListingCard.tsx` |
 | 4. Open Saved | Navigation **Saved**; `/saved`; heading **Saved properties** | `src/components/layout/navConfig.ts`; `src/routes/saved.tsx` |
 | 5. Demonstrate More Like This | Loading, results heading, or empty/error message | `src/routes/saved.tsx`; `src/components/saved/MoreLikeThis.tsx` |
-| 6. Sign in separately as Investor B | Existing login form; open `/saved` | `src/routes/login.tsx`; `src/routes/saved.tsx` |
+| 6. Sign in separately as Investor B | Open `/saved`; signed-out visitors are redirected to the existing login page; use the existing login form, then open `/saved` | `src/routes/saved.tsx` |
 | 7. Return to Investor A and remove | **Saved — Remove**, if that state is visible | `src/components/listings/SavePropertyButton.tsx`; `src/components/listings/ListingCard.tsx` |
 | 8. Show the empty list | **You have not saved any properties yet.** | `src/routes/saved.tsx` |
 
-`src/components/search/SearchResults.tsx` was requested for inspection but does
-not exist at that path. No shared `SavePropertyButton` integration in search
-results can therefore be confirmed; use a visible listing card for the save
-demonstration unless search integration is verified separately.
+`src/components/search/SearchResults.tsx` was requested for inspection but
+does not exist at that path. No shared `SavePropertyButton` integration in
+search results can therefore be confirmed; use a visible listing card for the
+save demonstration unless search integration is verified separately.
 
 ## What not to claim
 
