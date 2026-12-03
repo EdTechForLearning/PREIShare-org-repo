@@ -14,6 +14,19 @@ This. Topic 2 delivers that existing feature; it is not a rebuild.
 Implementation on the branch does not establish that the database migration,
 RLS, or live user flows have been verified. See [Open risks and prerequisites](#open-risks-and-prerequisites).
 
+## Source document confirmations
+
+These five documents are already written and establish the following decisions;
+they are references for delivery, not future deliverables.
+
+| Document | Status | Confirmed Decision |
+|---|---|---|
+| `docs/handoff/sprint7-topic1-saved-properties-handoff.md` | Written; reviewed | Topic 1 implemented the shortlist on `feature/saved-properties`; Topic 2 must deliver it through review, merge, and Production verification, while resolving its listed risks. |
+| `docs/saved-properties/feature-brief.md` | Written; reviewed | The feature is for signed-in investors, reuses the existing application and search resources, and must not recreate tables, CI, or hosting. |
+| `docs/saved-properties/verification-checklist.md` | Written; reviewed | Ownership unit tests passed, but live migration, RLS, `/saved`, Save/Remove, and recommendation checks remain unverified or NOT RUN. |
+| `docs/saved-properties/production-readiness.md` | Written; reviewed | Production deploys from `main` to the existing Hobby project; Saved Properties is not live there until Topic 2 merges and deploys it. |
+| `docs/vercel-hobby-setup.md` | Written; reviewed | The authoritative existing Production URL is `https://prei-share-org-repo-five.vercel.app/`; reuse the single Hobby project and deploy Production from `main`. |
+
 ## Delivery sequence
 
 Complete these stages in order:
@@ -23,8 +36,11 @@ Complete these stages in order:
    feature is live on Production.
 2. **Open one pull request:** Open a single pull request from
    `feature/saved-properties` into `main`.
-3. **Wait for CI:** Wait for the existing `pr-ci` workflow to finish with a
-   green check on that pull request. Do not add a second workflow.
+3. **Wait for CI:** `.github/workflows/pr-ci.yml` is the existing workflow. It
+   already runs dependency installation, typecheck, build, lint, and test.
+   Wait for its `pr-ci` check to finish with a green check on the pull request
+   before merging. Do not add a second workflow or edit the existing
+   `pr-ci.yml` file.
 4. **Complete human review:** Use the existing Sprint 6 review documents listed
    below and resolve the findings that block release.
 5. **Merge to `main`:** Merge only after CI passes, human review is complete,
@@ -46,20 +62,26 @@ Record and resolve release-blocking findings before merging.
 
 ## Production verification
 
-Use the same existing Vercel Hobby project and its Production URL:
+`docs/vercel-hobby-setup.md` is the authoritative record of the existing
+Production URL. Production deploys from `main` using the same existing Vercel
+Hobby project:
 
 `https://prei-share-org-repo-five.vercel.app/`
 
 After deployment from `main`:
 
-- Confirm the application renders successfully and the Production URL returns
-  HTTP 200.
+- Confirm healthy Production: the URL returns HTTP 200 and the application
+  renders successfully.
+- HTTP 404 or `NOT_FOUND` is a failure, even if deployment logs report a
+  successful build. A response status below 500 is not sufficient evidence
+  that the application is healthy.
 - Verify Save and Remove, access control and privacy on `/saved`, and More Like
   This using authorized signed-in test accounts.
 - Verify that one investor cannot view or change another investor's saved
   properties.
-- Do not use a Preview URL, localhost, or a successful build as proof of
-  Production readiness.
+- Do not use localhost, a Preview URL, or a Vercel dashboard URL as Production
+  verification or proof of Production readiness.
+- Do not create a new GitHub repository or Vercel project.
 
 Do not report a verification as passed until it has been performed and its
 result confirmed.
@@ -95,6 +117,7 @@ or Production verification passed without evidence.
 - No new application.
 - No new or recreated `saved_properties` table.
 - No second CI workflow.
+- No new GitHub repository.
 - No new Vercel project.
 - No recreated listings table, embedding column, or match function.
 - No secrets committed to Git.
