@@ -24,7 +24,7 @@ PREIshare sponsors need a secure way to sign in and manage **real** property lis
 
 | Client need | Delivered? | What exists | Evidence (checklist rows) |
 | --- | --- | --- | --- |
-| Secure sponsor login | **Yes** | Email and password sign-up, sign-in and sign-out (`src/routes/auth/login.tsx`, `signup.tsx`, `src/lib/auth/session.ts`). The login session is kept in a cookie that page scripts cannot read. `/dashboard` and every page under it redirect signed-out visitors to the login page (`src/routes/dashboard/route.tsx`). | 2.1 to 2.4 |
+| Secure sponsor login | **Yes** | Email and password sign-up, sign-in and sign-out (`src/routes/login.tsx`, `signup.tsx`, `src/lib/auth/session.ts`). The login session is kept in a cookie that page scripts cannot read. `/dashboard` and every page under it redirect signed-out visitors to the login page (`src/routes/dashboard.tsx`). | 2.1 to 2.4 |
 | Real listings in Postgres (create, read, display) | **Yes, for create and view** | A `property_listings` table, and server functions to list, create and update a sponsor's listings (`src/server/listings.ts`, with validation in `src/lib/listings/schema.ts`). Screens to list and add listings (`src/routes/dashboard/listings/`). A listing created in the form was found in Postgres, with the right owner. | 3.1 to 3.4 |
 | Each sponsor sees only their own rows (RLS) | **Yes** | Four own-row policies (read, add, change, delete) in `supabase/migrations/20250321000000_sponsors_properties_rls.sql`, explained in [rls-policy-review.md](../data-model/rls-policy-review.md). Signed-out access to the table is removed entirely. | 1.1 to 1.4, 4.1 to 4.4 |
 | Secrets kept out of the client bundle | **Yes** | Only the project URL and the public anon key are exposed to the browser (names beginning `VITE_`). The service-role key exists only in server code and is not used by any current feature. `.env.example` holds placeholders only, and the real `.env.local` is ignored by git. | 5.1 to 5.5 |
@@ -53,7 +53,7 @@ You need Node.js 20.19 or newer (or 22.12 or newer), and a Supabase project. Do 
 3. Create the table once per Supabase project: in the Supabase **SQL Editor**, paste and run `supabase/migrations/20250321000000_sponsors_properties_rls.sql`. Then confirm in Table Editor that `property_listings` shows RLS enabled and in Authentication, then Policies, that four policies exist.
 4. Start the app: `npm run dev`, then open http://localhost:3000.
 5. Create a test sponsor. Email confirmation is **on**, so either sign up at `/auth/signup` and confirm by email, or add a user in Supabase under Authentication, then Users, with Auto Confirm ticked.
-6. Sign in at `/auth/login`, open **Listings**, click **Add listing**, fill in title, property type, street and city, and create it. It should appear on the list and still be there after a refresh.
+6. Sign in at `/login`, open **Listings**, click **Add listing**, fill in title, property type, street and city, and create it. It should appear on the list and still be there after a refresh.
 7. Optional isolation check: sign in as a second user in a private window and confirm the first user's listing is not shown.
 
 For the deployed site, the same variable names must be set in the host's settings (Vercel), the site must be redeployed after any change to them, and Supabase's Site URL and Redirect URLs (Authentication, then URL Configuration) must point at the deployed address so confirmation emails link correctly.

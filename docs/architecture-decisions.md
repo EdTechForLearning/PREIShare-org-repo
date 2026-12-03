@@ -24,7 +24,7 @@ decision is recorded in `docs/dashboard-ia.md` (decided 2026-10-03).
 **Decision.**
 - Use TanStack Start file-based routing under `src/routes/`. The route tree
   (`src/routeTree.gen.ts`) is generated from those files.
-- `src/routes/dashboard/route.tsx` is the layout route for every `/dashboard/*` page. It renders
+- `src/routes/dashboard.tsx` is the layout route for every `/dashboard/*` page. It renders
   `AppShell` around an `<Outlet />`. The four pages sit beside it in `src/routes/dashboard/`.
 - `src/routes/__root.tsx` is only the HTML document (html, head, body, scripts, devtools).
   It renders no chrome.
@@ -51,7 +51,7 @@ every new section.
 - There is deliberately **no** auth guard or `_authed` segment yet. Pages are public
   this sprint.
 
-**Do not rip out:** the `dashboard/route.tsx` layout route (it is where an auth guard goes
+**Do not rip out:** the `dashboard.tsx` layout route (it is where an auth guard goes
 next) and the `_site` split (it is why the dashboard has exactly one header and one
 navigation).
 
@@ -198,7 +198,7 @@ None of the following exists yet. The table says what each builds on and what to
 | Foundation | Builds on | What to keep or watch |
 | --- | --- | --- |
 | GitHub Actions CI | The three manual gates in `package.json`: `typecheck`, `typecheck:errors`, `build`. No workflow exists today, and there is no test or lint script. | `typecheck:errors` must be asserted to report exactly 9 errors, not zero. Pin dependencies first (see below) so CI results are repeatable. |
-| Supabase auth | The `src/routes/dashboard/route.tsx` layout route (add the guard there), the `src/lib/user.ts` stub, and the `Header` (ADR-003). | Public `/` and `/about` stay under `_site`. Update the "no auth guard" rule in `docs/dashboard-ia.md` and the "no user menu" rule in `docs/component-plan.md` in the same change. Secrets go in the Vercel dashboard, never in git. |
+| Supabase auth | The `src/routes/dashboard.tsx` layout route (add the guard there), the `src/lib/user.ts` stub, and the `Header` (ADR-003). | Public `/` and `/about` stay under `_site`. Update the "no auth guard" rule in `docs/dashboard-ia.md` and the "no user menu" rule in `docs/component-plan.md` in the same change. Secrets go in the Vercel dashboard, never in git. |
 | Live portfolio and deals data | Route files own the data (ADR-005); components take props and stay unchanged. `isOpenDeal` in `src/lib/deals.ts` stays the single definition of "open". | Add a holdings type to `src/types/` first. Validate at the boundary: the Sprint 2 "Known holes" are the runtime-validation backlog. Remove "Mock data" labels page by page as each goes live. |
 | pgvector search | Needs data in Postgres first (the step above). A search UI would be a new component under `src/components/dashboard/`, added to a page in `navConfig`'s existing area, not a new nav system. | Do not start before live data exists. Add any new route through `navConfig` (ADR-004). |
 | Dependency pinning | `package-lock.json`, which already holds the working versions. | `@tanstack/*` and `@tanstack/devtools-vite` are set to `"latest"` in `package.json`. Pin them to the locked versions so a fresh install cannot silently change behavior. |

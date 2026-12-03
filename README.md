@@ -71,7 +71,7 @@ There is no test script, lint script, or CI pipeline yet.
 | `src/routes/` | Pages. Each file is a route, e.g. `src/routes/dashboard/deals.tsx` is `/dashboard/deals`. |
 | `src/routes/__root.tsx` | The root document (html, head, body). It renders no header or footer. |
 | `src/routes/_site.tsx` | Layout for the starter pages (`/`, `/about`): starter header and footer. Its pages are in `src/routes/_site/`. |
-| `src/routes/dashboard/route.tsx` | Layout for every `/dashboard/*` page: renders `AppShell`. |
+| `src/routes/dashboard.tsx` | Layout for every `/dashboard/*` page: renders `AppShell`. |
 | `src/components/dashboard/` | The shell (`AppShell`, `Sidebar`, `Header`, `NavItems`, and `navConfig.ts`, the one list of nav labels and paths) and the page widgets. |
 | `src/components/dashboard/` | The page widgets: `MetricCard`, `PortfolioSummary`, `RecentActivity`, `PortfolioTable`, `DealsList`, `ProfileCard`. |
 | `src/fixtures/` | Mock data: `dashboard-mock.ts` (holdings, profile, activity) and `sample-investor-listings.ts` (deals). |

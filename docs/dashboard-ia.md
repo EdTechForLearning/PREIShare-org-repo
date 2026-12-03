@@ -92,13 +92,13 @@ src/routes/
   _site/
     index.tsx       moved from routes/index.tsx   (URL stays /)
     about.tsx       moved from routes/about.tsx   (URL stays /about)
+  dashboard.tsx     dashboard layout, renders AppShell (with an <Outlet />)
   dashboard/
-    route.tsx       dashboard layout, renders AppShell (with an <Outlet />)
     index.tsx  portfolio.tsx  deals.tsx  profile.tsx
 ```
 
-`dashboard/route.tsx` is equivalent to a flat `dashboard.tsx` beside the `dashboard/` folder.
-The flat form was used first; the layout moved into the folder as `route.tsx` so it sits with its children.
+A flat `dashboard.tsx` beside the `dashboard/` folder is equivalent to `dashboard/route.tsx` inside it.
+The layout is now the flat `dashboard.tsx` (it was `dashboard/route.tsx` for a while); never keep both.
 
 **Rejected alternative:** checking the URL inside `__root.tsx` ("skip the header
 if the path starts with `/dashboard`"). It works, but it is string matching that

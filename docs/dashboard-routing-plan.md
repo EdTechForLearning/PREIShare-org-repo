@@ -11,7 +11,7 @@ Map each investor-facing dashboard URL to a TanStack Start route file, and tie e
 
 How file-based routing works here, in three lines:
 - A file under `src/routes/` becomes a URL. `src/routes/dashboard/deals.tsx` is `/dashboard/deals`.
-- A **layout route** wraps child pages. `src/routes/dashboard/route.tsx` renders the shell around an `<Outlet />`; the child page appears where the outlet is.
+- A **layout route** wraps child pages. `src/routes/dashboard.tsx` renders the shell around an `<Outlet />`; the child page appears where the outlet is.
 - An **index route** is the default page of a folder. `src/routes/dashboard/index.tsx` is `/dashboard` itself.
 
 `src/routeTree.gen.ts` is generated from these files by `npm run generate-routes` (or the dev server). Never edit it by hand.
@@ -24,7 +24,7 @@ How file-based routing works here, in three lines:
 | `src/routes/_site.tsx` | (none; pathless) | Layout for the starter pages | The `_` prefix groups routes without adding to the URL. Renders the starter `Header` and `Footer` around an outlet |
 | `src/routes/_site/index.tsx` | `/` | Starter home page | Existing starter page, kept |
 | `src/routes/_site/about.tsx` | `/about` | Starter about page | Existing starter page, kept |
-| `src/routes/dashboard/route.tsx` | `/dashboard` (prefix) | **Dashboard layout route** | Renders `AppShell` around an outlet, so all `/dashboard/*` pages share one frame |
+| `src/routes/dashboard.tsx` | `/dashboard` (prefix) | **Dashboard layout route** | Renders `AppShell` around an outlet, so all `/dashboard/*` pages share one frame |
 | `src/routes/dashboard/index.tsx` | `/dashboard` | Index page: Home | Metrics and recent activity |
 | `src/routes/dashboard/portfolio.tsx` | `/dashboard/portfolio` | Child page | Table of placeholder holdings |
 | `src/routes/dashboard/deals.tsx` | `/dashboard/deals` | Child page | Open deals from the sample listings |
@@ -40,7 +40,7 @@ __root.tsx                       document only (html, head, body)
 ├── _site.tsx                    pathless layout: starter header + footer
 │   ├── _site/index.tsx          /
 │   └── _site/about.tsx          /about
-└── dashboard/route.tsx          /dashboard layout: AppShell (header + sidebar + main) + Outlet
+└── dashboard.tsx                /dashboard layout: AppShell (header + sidebar + main) + Outlet
     ├── dashboard/index.tsx      /dashboard            Home (index)
     ├── dashboard/portfolio.tsx  /dashboard/portfolio  Portfolio
     ├── dashboard/deals.tsx      /dashboard/deals      Deals
@@ -55,7 +55,7 @@ Brief section numbers are the headings in [preishare-dashboard-requirements.md](
 
 | URL | File | What it renders | Requirement it satisfies |
 | --- | --- | --- | --- |
-| `/dashboard` (layout) | `src/routes/dashboard/route.tsx` | The shared frame, with the child page in the outlet | Brief §4 regions 1 and 2 (header and navigation) and the main content area; §5 must-have: "one app shell that composes header, navigation and main content for every dashboard page"; §6: one click between pages |
+| `/dashboard` (layout) | `src/routes/dashboard.tsx` | The shared frame, with the child page in the outlet | Brief §4 regions 1 and 2 (header and navigation) and the main content area; §5 must-have: "one app shell that composes header, navigation and main content for every dashboard page"; §6: one click between pages |
 | `/dashboard` (index) | `src/routes/dashboard/index.tsx` | Three metric cards, the holdings breakdown, about five recent activity items | §2 goals 3 and 4 (metrics at a glance, scan recent activity); §4 regions 3 and 4 (metrics and activity); §5: placeholder metric cards and activity list on the home page; §6: opens at `/dashboard`, title "Home" |
 | `/dashboard/portfolio` | `src/routes/dashboard/portfolio.tsx` | Table: property name, type, value, ownership share | §3 screens table (Portfolio); §2 goal 2 (move around the sections) |
 | `/dashboard/deals` | `src/routes/dashboard/deals.tsx` | Open deals only (published or under offer) | §3 screens table (Deals) |
@@ -66,7 +66,7 @@ Every page also carries the "Mock data" label (§5, §6) and the single-page-tit
 
 ## 4. Layout vs page responsibilities
 
-- **Layout (`dashboard/route.tsx`):** renders the shell only: header, navigation, the main region and an outlet. It holds no metrics, tables or business content, and no mock data.
+- **Layout (`dashboard.tsx`):** renders the shell only: header, navigation, the main region and an outlet. It holds no metrics, tables or business content, and no mock data.
 - **Index (`dashboard/index.tsx`):** composes the home widgets. It sits inside the layout, so it never renders its own header or navigation.
 - **Child pages:** each renders only its own content. They do not render `<main>` or a page `<h1>`; the shell owns those.
 - **Pages own data.** Route files import the mock data and pass it down; components only display it. (Detail is in [component-plan.md](component-plan.md) and ADR-005 in [architecture-decisions.md](architecture-decisions.md).)
@@ -84,12 +84,12 @@ Every page also carries the "Mock data" label (§5, §6) and the single-page-tit
 
 | Question | Decision | Why |
 | --- | --- | --- |
-| Layout file: `dashboard/route.tsx` or `dashboard.tsx`? | **`src/routes/dashboard/route.tsx`**, next to `index.tsx` and the other child pages | Both forms work in TanStack Router and register the same `/dashboard` layout. The layout started as a flat `dashboard.tsx` and was moved into the folder as `route.tsx` so it sits with its children. Never have both files: that would define the layout twice |
+| Layout file: `dashboard/route.tsx` or `dashboard.tsx`? | **`src/routes/dashboard.tsx`**, with the child pages in the `dashboard/` folder | Both forms work in TanStack Router and register the same `/dashboard` layout. It started flat, was moved to `dashboard/route.tsx` for the route-tree step, and was moved back to `dashboard.tsx` (2026-12-02) because the sponsor login step names that path. Never have both files: that would define the layout twice |
 | Is there a `/dashboard/activity` page? | **No.** Recent activity is a region on Home | The brief puts the activity region on the home page and says the dashboard has exactly four pages (§3). An Activity page would be a fifth page, so it is Later if it is ever wanted |
 | Is the Overview label "Overview" or "Home"? | **Home** | The brief and the nav config use "Home". Page title and nav label are the same word |
 | Do the starter pages share the dashboard shell? | **No.** They sit under the pathless `_site` layout | Dashboard pages must show exactly one header and one navigation. The root renders no chrome, so each section brings its own |
 | Do child pages need an "index" folder form? | **No.** Single files, no `portfolio/index.tsx` | Nothing nests under these pages yet. If one does (for example `/dashboard/deals/$dealId`), convert that page to a folder at that time |
-| Auth guard on the layout? | **None.** Pages are public this sprint | The brief rules out sign-in. The `dashboard/route.tsx` layout route is where a guard would go later |
+| Auth guard on the layout? | **Yes (added in Sprint 4).** `beforeLoad` in `dashboard.tsx` verifies the signed-in user on the server and redirects everyone else to `/login` | One guard on the layout covers every child path. The earlier sprint left pages public because sign-in did not exist yet |
 
 ## 7. Out of scope for this plan
 

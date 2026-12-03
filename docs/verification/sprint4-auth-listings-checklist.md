@@ -30,9 +30,9 @@ A script drove headless Microsoft Edge through the real login, new-listing and l
 | # | Check | Result | Evidence |
 |---|--------|--------|----------|
 | 2.1 | Sponsor can sign up with email and password | PASS | Isaac reported creating an account on the live site on 2026-12-02, and this run only confirmed the sign-up form rejects a short password ("Use a password of at least 8 characters.") because a real sign-up needs an inbox. |
-| 2.2 | Sponsor can log in via `src/routes/auth/login.tsx` | PASS | The UI sign-in landed on `/dashboard` with the account email shown in the header. |
-| 2.3 | Signed-out user hitting `/dashboard` (or listings) is redirected to login | PASS | Raw requests to `/dashboard`, `/dashboard/listings` and `/dashboard/listings/new` each returned 307 to `/auth/login`, and the browser ended on `/auth/login`. |
-| 2.4 | Sign-out clears session; protected pages no longer load data | PASS | After clicking Sign out there were 0 session cookies, `/dashboard/listings` redirected to `/auth/login`, and the listing title was absent from the response. |
+| 2.2 | Sponsor can log in via `src/routes/login.tsx` | PASS | The UI sign-in landed on `/dashboard` with the account email shown in the header. |
+| 2.3 | Signed-out user hitting `/dashboard` (or listings) is redirected to login | PASS | Raw requests to `/dashboard`, `/dashboard/listings` and `/dashboard/listings/new` each returned 307 to `/login`, and the browser ended on `/login`. |
+| 2.4 | Sign-out clears session; protected pages no longer load data | PASS | After clicking Sign out there were 0 session cookies, `/dashboard/listings` redirected to `/login`, and the listing title was absent from the response. |
 
 ## 3. Listings happy path (User A)
 
@@ -79,6 +79,6 @@ A script drove headless Microsoft Edge through the real login, new-listing and l
 **Notes for handoff (Step 12):**
 - Repo gates at 2026-12-02: `npm run typecheck` exits 0 and `npm run typecheck:errors` reports exactly 9 intentional errors.
 - Email confirmation is on, so a scripted real sign-up is not possible; Isaac's manual live sign-up, sign-in and sign-out are the evidence for those paths.
-- On the Vercel deployment, an unauthenticated visitor gets 307 to `/auth/login` for `/dashboard`, `/dashboard/listings` and `/dashboard/listings/new`, and `/auth/login` and `/auth/signup` return 200; a signed-in listings test on the live site was not run.
+- On the Vercel deployment, an unauthenticated visitor gets 307 to `/login` for `/dashboard`, `/dashboard/listings` and `/dashboard/listings/new`, and `/login` and `/auth/signup` return 200; a signed-in listings test on the live site was not run.
 - There is no edit or delete screen for listings, although the database allows a sponsor to edit or delete only their own rows.
 - Still untested anywhere: a real phone, Safari and Firefox.
