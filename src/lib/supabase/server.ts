@@ -4,8 +4,10 @@
 //
 // Env is read when a function is called, never at module load, and each
 // function builds its own client. There is no shared client that mixes keys.
+import { createServerClient } from '@supabase/ssr'
 import { createClient } from '@supabase/supabase-js'
 import { createServerOnlyFn } from '@tanstack/react-start'
+import { getCookies, setCookie } from '@tanstack/react-start/server'
 import type { Database } from './types'
 
 const CHECKLIST = 'See docs/setup/supabase-env-checklist.md.'
@@ -20,23 +22,40 @@ function readUrl(): string {
 
 /**
  * The normal server client: acts as the signed-in user, so Row Level Security
- * still applies. Pass the user's access token from their session. Without a
- * token it acts as a logged-out visitor (the anon role), which the policies
- * allow to read nothing.
+ * still applies. It reads the user's session from the request's cookies and
+ * writes refreshed or cleared sessions back as cookies on the response.
  *
- * Uses the public anon key, never the service-role key.
+ * Session cookies are forced to HttpOnly, so page scripts cannot read them.
+ * That works because the browser never holds the session: signing in, signing
+ * up and signing out all happen in server functions (src/lib/auth/session.ts).
+ *
+ * With no session cookie it acts as a logged-out visitor (the anon role), which
+ * the policies allow to read nothing. Uses the public anon key, never the
+ * service-role key.
  */
-export const createServerSupabaseClient = createServerOnlyFn(
-  (accessToken?: string) => {
-    const anonKey = import.meta.env.VITE_SUPABASE_ANON_KEY
-    if (!anonKey) throw new Error(`Missing VITE_SUPABASE_ANON_KEY. ${CHECKLIST}`)
+export const createServerSupabaseClient = createServerOnlyFn(() => {
+  const anonKey = import.meta.env.VITE_SUPABASE_ANON_KEY
+  if (!anonKey) throw new Error(`Missing VITE_SUPABASE_ANON_KEY. ${CHECKLIST}`)
 
-    return createClient<Database>(readUrl(), anonKey, {
-      auth: { persistSession: false, autoRefreshToken: false, detectSessionInUrl: false },
-      global: accessToken ? { headers: { Authorization: `Bearer ${accessToken}` } } : {},
-    })
-  },
-)
+  return createServerClient<Database>(readUrl(), anonKey, {
+    cookies: {
+      getAll() {
+        return Object.entries(getCookies()).map(([name, value]) => ({ name, value }))
+      },
+      setAll(cookiesToSet) {
+        for (const { name, value, options } of cookiesToSet) {
+          setCookie(name, value, {
+            ...options,
+            httpOnly: true,
+            sameSite: 'lax',
+            secure: process.env.NODE_ENV === 'production',
+            path: '/',
+          })
+        }
+      },
+    },
+  })
+})
 
 /**
  * The elevated client: uses the service-role key and BYPASSES Row Level
