@@ -2,7 +2,7 @@
 
 **Project:** PREIshare dashboard
 **Date:** 2026-12-02
-**Verifier:** Isaac B, with Claude Code running the scripted checks
+**Verifier:** Isaac B (dashboard checks for rows 1.2 and 1.3, manual live sign-up for 2.1), with Claude Code running the scripted checks
 **Environment:** local dev server (`npm run dev`) against the PREIshare Supabase project (project ref omitted), plus unauthenticated requests to the Vercel deployment
 **Source documents:** [supabase-env-checklist.md](../setup/supabase-env-checklist.md) and [rls-policy-review.md](../data-model/rls-policy-review.md)
 
@@ -21,8 +21,8 @@ A script drove headless Microsoft Edge through the real login, new-listing and l
 | # | Check | Result | Evidence |
 |---|--------|--------|----------|
 | 1.1 | `property_listings` exists in Supabase | PASS | An admin read of the table succeeded and returned 0 rows before the test. |
-| 1.2 | RLS is enabled on the listings table | PASS | I did not view the dashboard toggle, but User B's own-token read of the table returned 0 of User A's rows and the anon key got `42501`, which cannot happen with RLS off. |
-| 1.3 | Policies match `docs/data-model/rls-policy-review.md` (select, insert, update, delete scoped to owner) | NOT RUN | Behavior matched for select, insert, update and delete against another user's row (see 4.3), but I did not list the four policy names; check Authentication then Policies in the Supabase dashboard. |
+| 1.2 | RLS is enabled on the listings table | PASS | Isaac confirmed RLS is enabled in the Supabase Table Editor, and User B's own-token read returned 0 of User A's rows while the anon key got `42501`. |
+| 1.3 | Policies match `docs/data-model/rls-policy-review.md` (select, insert, update, delete scoped to owner) | PASS | Isaac confirmed the policies in the Supabase dashboard under Authentication then Policies, and the script showed another user's rows could not be read, planted, updated or deleted (see 4.3). |
 | 1.4 | Migration file present: `supabase/migrations/20250321000000_property_listings.sql` | PASS | The file is the only entry in `supabase/migrations/` in the repo. |
 
 ## 2. Authentication and session
@@ -71,14 +71,14 @@ A script drove headless Microsoft Edge through the real login, new-listing and l
 ## 7. Sign-off
 
 - [x] Client story covered: sponsors can log in; listings load from Postgres under RLS; secrets kept out of the client bundle
-- [ ] All critical rows above are PASS (row 1.3 is NOT RUN and needs a look at the policy names in the Supabase dashboard)
+- [x] All critical rows above are PASS
 - [x] No real secrets written into this markdown file
 
-**Overall:** PASS, with one row not run (1.3).
+**Overall:** PASS.
 
 **Notes for handoff (Step 12):**
 - Repo gates at 2026-12-02: `npm run typecheck` exits 0 and `npm run typecheck:errors` reports exactly 9 intentional errors.
 - Email confirmation is on, so a scripted real sign-up is not possible; Isaac's manual live sign-up, sign-in and sign-out are the evidence for those paths.
 - On the Vercel deployment, an unauthenticated visitor gets 307 to `/auth/login` for `/dashboard`, `/dashboard/listings` and `/dashboard/listings/new`, and `/auth/login` and `/auth/signup` return 200; a signed-in listings test on the live site was not run.
 - There is no edit or delete screen for listings, although the database allows a sponsor to edit or delete only their own rows.
-- Still untested anywhere: a real phone or Safari or Firefox, and the dashboard's policy names (row 1.3).
+- Still untested anywhere: a real phone, Safari and Firefox.
