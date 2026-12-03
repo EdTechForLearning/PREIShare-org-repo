@@ -6,6 +6,7 @@
 - Target branch: main.
 - Status: Not opened yet. Not merged. Not verified on the Production URL.
 - This proposal extends the existing PREIshare application.
+- This document is a proposal to merge the branch `feature/saved-properties` into `main` and is not a second copy of the PREIshare app.
 - It does not create a new application, repository, or hosting project.
 - It does not replace or modify docs/onboarding/pr-description.md.
 - Merging must wait for green CI checks and human review.
@@ -48,7 +49,7 @@ The recorded rehearsal in `docs/saved-properties/demo-rehearsal.md` is **pass**.
 
 ## Checks that must be green before merge
 
-The workflow `.github/workflows/pr-ci.yml` defines workflow name **PR CI**, job **ci**, and runs on pull requests targeting `main`. The required checks are:
+The required CI job name is **quality**, as directed by the instructor. The workflow `.github/workflows/pr-ci.yml` currently defines workflow name **PR CI** and job **ci** instead, so this is a discrepancy that remains to be reconciled; the workflow is not modified here. The required checks are:
 
 | Required check | Actual workflow step |
 |---|---|
