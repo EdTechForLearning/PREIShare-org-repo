@@ -8,13 +8,13 @@ To be completed manually.
 
 Each row represents one property saved by one signed-in investor. The table
 stores the relationship between the investor's account and an existing
-`public.property_listings` row; it does not duplicate listing details.
+`public.properties` row; it does not duplicate listing details.
 
 | Column | Type | Constraints and purpose |
 | --- | --- | --- |
 | `id` | `uuid` | Primary key; generated with `gen_random_uuid()`. Identifies the saved-property row. |
 | `user_id` | `uuid` | Required investor account ID; references `auth.users(id)` with `ON DELETE CASCADE`. Used to associate the saved row with the authenticated investor. |
-| `property_id` | `uuid` | Required listing ID; references `public.property_listings(id)` with `ON DELETE CASCADE`. Identifies the property being saved. |
+| `property_id` | `uuid` | Required listing ID; references `public.properties(id)` with `ON DELETE CASCADE`. Identifies the property being saved. |
 | `created_at` | `timestamptz` | Required; defaults to `now()`. Records when the property was saved. |
 
 The named unique constraint `saved_properties_user_property_unique` on
@@ -54,34 +54,39 @@ protected by these policies.
 
 ## Existing resources
 
-`public.property_listings` is the foreign key target because it is the existing
-listings table used by the current semantic search implementation and
-identified in the feature brief. Neither `public.properties` nor
-`public.property_listings` is recreated. The migration also does not recreate
-or modify the pgvector extension, embedding columns, or `match_properties`
-function.
+`public.properties` is the foreign key target because it is the existing
+listings table confirmed in both the PREIShare and PREIShare-Dev Supabase
+projects. Neither `public.properties` nor `public.property_listings` is
+recreated. The migration also does not recreate or modify the pgvector
+extension, embedding columns, or `match_properties` function.
+
+The current application and feature brief identify `public.property_listings`
+as the listings table, while the two existing Supabase projects contain
+`public.properties` and lack `public.property_listings`. This repository/live
+database schema discrepancy is acknowledged but is not fully resolved by
+changing this foreign key target.
 
 ## Second-pass review
 
-Reviewed SQL before apply: Yes
+Previous SQL review: Yes; the corrected SQL requires another human review
+before applying.
 
 Reviewer name: Matthew Garside
 
 Review date: December 2, 2026
 
-Problems sent back to the agent: None
+Problems sent back to the agent: None for the previous version
 
 ## Apply status
 
 Status: Not applied yet.
 
-Attempted project: PREIShare-Dev.
+Previous attempt: PREIShare-Dev failed with PostgreSQL 42P01 because relation
+`public.property_listings` does not exist. Both existing Supabase projects
+contain `public.properties` but lack `public.property_listings`.
 
-Error: PostgreSQL 42P01 — relation `public.property_listings` does not exist.
-
-Both existing Supabase projects contain `public.properties` but lack
-`public.property_listings`. The current application and feature brief identify
-`public.property_listings` as the intended listings table. This existing schema
-discrepancy must be resolved before the migration can be successfully applied.
+The corrected migration requires human review and manual application. The
+repository and live database schema discrepancy remains acknowledged, not
+fully resolved.
 
 New Supabase project created: No.

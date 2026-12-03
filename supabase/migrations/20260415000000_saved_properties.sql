@@ -3,7 +3,7 @@ begin;
 create table if not exists public.saved_properties (
   id uuid primary key default gen_random_uuid(),
   user_id uuid not null references auth.users (id) on delete cascade,
-  property_id uuid not null references public.property_listings (id) on delete cascade,
+  property_id uuid not null references public.properties (id) on delete cascade,
   created_at timestamptz not null default now(),
   constraint saved_properties_user_property_unique unique (user_id, property_id)
 );
