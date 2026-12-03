@@ -1,7 +1,7 @@
 # Saved Properties — Sprint 7, Topic 1
 
-Status: Topic 1 inspection and planning brief. No Saved Properties feature is implemented by this brief.
-Planned branch: `feature/saved-properties`
+Status: Topic 1 work is taking place on the existing `feature/saved-properties` branch. This document records the plan; it does not itself implement the feature.
+Current branch: `feature/saved-properties`
 
 ## Actor
 
@@ -39,9 +39,9 @@ Do not put secrets, passwords, credentials, or `.env` values in this brief.
 
 ## Topic split
 
-- **Topic 1 — this brief:** inspect the existing project and plan the Saved Properties work. This is planning only; do not implement the feature.
-- **Topic 2 — implementation:** build the investor's shortlist using the existing app, auth clients, listings table, embedding, and similarity search. Stop before opening a merge pull request unless the Topic 2 instructions specify otherwise.
-- The existing Vercel Production deployment is already completed. Reuse the documented project and Production URL; do not create or redeploy to a new project as part of this planning brief.
+- **Topic 1 — current work on `feature/saved-properties`:** inspect the existing PREIshare repository; create this Saved Properties feature brief; build the signed-in investor's property shortlist; and implement and test the feature on this existing branch. Complete the implementation before moving on to the merge pull request.
+- **Topic 2 — after Topic 1 is complete:** demonstrate the completed Saved Properties feature; create a pull request from `feature/saved-properties` into `main`; confirm the existing `pr-ci` workflow passes with a green check; obtain human review before merging; merge the pull request into `main`; and confirm the feature works on the same existing Vercel Production URL.
+- The existing Vercel Production deployment is already completed. Reuse the documented project and Production URL; do not create another project.
 
 ## Inspection log
 
@@ -62,18 +62,17 @@ The supplied inspection paths were confirmed to exist and were opened. No path s
 - `supabase/migrations/20250315000001_match_properties_function.sql` defines an older `match_properties` variant targeting `public.properties`.
 - These older files coexist with the later `public.property_listings` search implementation recorded above. Do not modify or apply them as part of Topic 1.
 
-## Planned pieces (requirements only — no code in this file)
+## Topic 1 implementation requirements
 
-- In Topic 2, add a `saved_properties` table linked to the signed-in user and existing `public.property_listings`, with row-level rules so each investor can access only their own saved rows.
+- Add a `saved_properties` table linked to the signed-in user and existing `public.property_listings`, with row-level rules so each investor can access only their own saved rows.
 - Add save and remove controls to appropriate existing property cards and search results.
 - Add a `/saved` route that requires sign-in.
 - Add “More like this” from a saved property by reusing the existing similarity-search helper/function.
 
 ## Out of scope for Topic 1
 
-- Implementing the Saved Properties feature or creating migrations, routes, controls, or workflows.
-- Modifying authentication, existing functionality, existing migrations, or the CI workflow.
-- Merging to `main` or opening a merge pull request.
+- Demonstrating the completed feature, opening the pull request, obtaining review, or merging it to `main`; those are Topic 2 steps.
+- Modifying existing authentication behavior, existing functionality unrelated to Saved Properties, existing migrations, or the CI workflow.
 - Creating another Vercel project or adding secrets to the repository.
 - Rewriting the listings table, embeddings, or `match_properties`.
 
@@ -82,5 +81,5 @@ The supplied inspection paths were confirmed to exist and were opened. No path s
 - Every path in the inspection log has been confirmed to exist and opened.
 - No `REPLACE_WITH` placeholders remain.
 - No API keys, passwords, credentials, or environment-variable values are in this file.
-- Topic 1 remains planning only; no feature implementation is included.
+- Topic 1 implementation and testing are complete on the existing `feature/saved-properties` branch before moving to Topic 2.
 - This documentation change does not add or modify any other file.
