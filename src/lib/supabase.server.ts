@@ -2,13 +2,25 @@
 // or anything else the browser loads. Both functions are wrapped in
 // createServerOnlyFn, so calling them in the browser throws instead of running.
 //
+// Who may import this file: server code only, such as the server functions in
+// src/lib/auth/session.ts and src/server/listings.ts.
+//
+// The `.server.ts` name is a guard, not just a label: TanStack Start denies
+// imports of `*.server.*` files in the browser build. Tested 2026-12-02: a route
+// component that imports this file makes `npm run build` fail with "Import
+// denied in client environment".
+//
+// Env names match .env.example and docs/env-var-checklist.md: SUPABASE_URL (or
+// the public VITE_SUPABASE_URL), VITE_SUPABASE_ANON_KEY and, for the admin
+// client only, SUPABASE_SERVICE_ROLE_KEY.
+//
 // Env is read when a function is called, never at module load, and each
 // function builds its own client. There is no shared client that mixes keys.
 import { createServerClient } from '@supabase/ssr'
 import { createClient } from '@supabase/supabase-js'
 import { createServerOnlyFn } from '@tanstack/react-start'
 import { getCookies, setCookie } from '@tanstack/react-start/server'
-import type { Database } from './types'
+import type { Database } from './supabase/types'
 
 const CHECKLIST = 'See docs/setup/supabase-env-checklist.md.'
 

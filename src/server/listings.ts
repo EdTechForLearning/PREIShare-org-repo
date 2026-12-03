@@ -15,7 +15,7 @@ import { createServerFn } from '@tanstack/react-start'
 import { getUser } from '../lib/auth/session'
 import { parseCreateListing, parseUpdateListing } from '../lib/listings/schema'
 import type { FieldErrors } from '../lib/listings/schema'
-import { createServerSupabaseClient } from '../lib/supabase/server'
+import { createServerSupabaseClient } from '../lib/supabase.server'
 import type { PropertyListingRow, PropertyListingUpdate } from '../lib/supabase/types'
 
 export type ListingRow = PropertyListingRow

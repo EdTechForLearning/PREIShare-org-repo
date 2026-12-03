@@ -1,5 +1,5 @@
 // Session helpers. Every function here is a server function: its body runs
-// only on the server, using the server Supabase client from ../supabase/server
+// only on the server, using the server Supabase client from ../supabase.server
 // (the anon key plus the user's cookie session, so Row Level Security applies).
 // The browser calls them like normal async functions and never holds the
 // session or a Supabase key.
@@ -7,7 +7,7 @@
 // Return values travel to the browser, so they carry only a small user object.
 // Access and refresh tokens are never returned.
 import { createServerFn } from '@tanstack/react-start'
-import { createServerSupabaseClient } from '../supabase/server'
+import { createServerSupabaseClient } from '../supabase.server'
 
 export type SessionUser = {
   id: string
