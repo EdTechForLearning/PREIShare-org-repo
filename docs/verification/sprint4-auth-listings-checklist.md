@@ -58,7 +58,7 @@ A script drove headless Microsoft Edge through the real login, new-listing and l
 |---|--------|--------|----------|
 | 5.1 | `.env` with real values is not committed | PASS | `git check-ignore` matched `.env.local` and `.env.production` to `.gitignore` line 7, and `.env.example` is the only env file in `git ls-files`. |
 | 5.2 | `.env.example` has placeholder values only | PASS | All 4 variables hold `your-...` placeholders, and 0 key-shaped strings (`eyJ...`, `sb_secret_...`, `sb_publishable_...`) exist in any tracked file. |
-| 5.3 | Repo search: no service-role key material in source, docs or client bundle config | PASS | `service_role` and `SUPABASE_SERVICE_ROLE_KEY` appear by name only in 4 tracked files, the real values appear in 0 tracked files and 0 commits in all history, and the only code read is `process.env.SUPABASE_SERVICE_ROLE_KEY` in `src/lib/supabase/server.ts`. |
+| 5.3 | Repo search: no service-role key material in source, docs or client bundle config | PASS | `service_role` and `SUPABASE_SERVICE_ROLE_KEY` appear by name only in 4 tracked files, the real values appear in 0 tracked files and 0 commits in all history, and the only code read is `process.env.SUPABASE_SERVICE_ROLE_KEY` in `src/lib/supabase.server.ts`. |
 | 5.4 | Browser-exposed env only uses public names | PASS | `src/` reads only `VITE_SUPABASE_URL` and `VITE_SUPABASE_ANON_KEY` through `import.meta.env`, which matches `docs/setup/supabase-env-checklist.md`. |
 | 5.5 | Client bundle and network traffic do not carry the service-role key | PASS | After `npm run build`, 0 files in `.output/public` contain the key value, `SUPABASE_SERVICE_ROLE_KEY`, `createAdminSupabaseClient` or `service_role`, and the browser made 0 direct Supabase requests in the test. |
 

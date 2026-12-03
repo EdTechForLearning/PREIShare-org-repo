@@ -36,7 +36,7 @@ PREIshare sponsors need a secure way to sign in and manage **real** property lis
 Short and settled, so the next sprint does not reopen them.
 
 - **Sign-in runs on the server.** Sign-up, sign-in and sign-out are server functions. The browser never holds the login session, so a script on the page cannot steal it. (Decided during build; it differs from the common "sign in from the browser" pattern.)
-- **Two server clients, kept apart.** `src/lib/supabase/server.ts` has a normal client that acts as the signed-in user, so RLS applies, and a separate admin client that uses the service-role key and bypasses RLS. Nothing uses the admin client yet. `src/lib/supabase/client.ts` (public URL and anon key only) is not used by any current screen.
+- **Two server clients, kept apart.** `src/lib/supabase.server.ts` has a normal client that acts as the signed-in user, so RLS applies, and a separate admin client that uses the service-role key and bypasses RLS. Nothing uses the admin client yet. `src/lib/supabase.client.ts` (public URL and anon key only) is not used by any current screen.
 - **The database is the security boundary.** The page redirect is for a good experience, and RLS is what protects the data. Ownership (`owner_id`) is set from the verified session on the server, and the validation code has no owner field, so a request cannot choose or change it.
 - **The table follows the existing listing type.** Columns, property types, currencies and the five statuses (draft, published, under offer, sold, archived) match `src/types/` and are written out in [property-listings-schema.md](../data-model/property-listings-schema.md). Listing contacts and ownership are **not** stored yet.
 - **Update and delete are allowed by the database but not built on screen.** The design document first left them out; the migration step added own-row policies for them. This is recorded in the schema document.
@@ -79,6 +79,9 @@ Taken from the verification checklist and the work itself. Nothing here is hidde
 - **The test accounts were created through the admin API,** because a script cannot confirm an email. A real sign-up was covered by Isaac's manual check only.
 - **The live site's listings pages were not tested while signed in.** Signed-out requests to them were checked and redirect to login.
 - **The test scripts are not saved in the repo,** and the project has no automated tests, lint or CI. The three manual checks (typecheck, the 9-error check, build) are the only gates.
+
+**The browser Supabase module is unused for now**
+- `src/lib/supabase.client.ts` cannot be imported from routed code yet. TanStack Start denies `*.client.*` imports in the server build, and route components render on the server too, so any import, even a dynamic one, fails `npm run build`. Using it needs `importProtection.server.excludeFiles` in `vite.config.ts`, which is on the do-not-edit list and needs sign-off. That option was tested and works. Sign-in does not need it, because it runs in server functions.
 
 **Hardening not done**
 - No rate limiting or CSRF protection was added to the sign-in functions beyond what Supabase itself does.

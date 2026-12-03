@@ -16,10 +16,10 @@ Names and purposes only. Real values live in a git-ignored `.env.local` on each 
 
 | Variable | Client-safe or server-only | Used for | Why | Never do this |
 | --- | --- | --- | --- | --- |
-| `VITE_SUPABASE_URL` | **Client-safe** | The project address. Read by the browser client (`src/lib/supabase/client.ts`) and by the server clients | It is an address, not a secret | Nothing special; just do not confuse it with a database connection string, which is secret |
-| `VITE_SUPABASE_ANON_KEY` | **Client-safe**, but only because Row Level Security is on | Normal requests as a signed-in user or a visitor. The server client (`src/lib/supabase/server.ts`) uses it plus the user's session, so RLS applies | It is designed to be public; the database rules, not the key, protect the data | Do not treat it as a way around RLS, and do not rely on it alone if a table has no policies |
+| `VITE_SUPABASE_URL` | **Client-safe** | The project address. Read by the browser client (`src/lib/supabase.client.ts`) and by the server clients | It is an address, not a secret | Nothing special; just do not confuse it with a database connection string, which is secret |
+| `VITE_SUPABASE_ANON_KEY` | **Client-safe**, but only because Row Level Security is on | Normal requests as a signed-in user or a visitor. The server client (`src/lib/supabase.server.ts`) uses it plus the user's session, so RLS applies | It is designed to be public; the database rules, not the key, protect the data | Do not treat it as a way around RLS, and do not rely on it alone if a table has no policies |
 | `SUPABASE_URL` | Not a secret; the server-side name for the same address | Server code reads it first and falls back to `VITE_SUPABASE_URL` | Lets server code read the address without the `VITE_` name | Do not put a different value in it than `VITE_SUPABASE_URL` |
-| `SUPABASE_SERVICE_ROLE_KEY` | **Server-only secret** | Only the admin client in `src/lib/supabase/server.ts`, for future admin jobs. **No current feature uses it** | It bypasses Row Level Security completely, so whoever holds it can read and change every sponsor's data | See below |
+| `SUPABASE_SERVICE_ROLE_KEY` | **Server-only secret** | Only the admin client in `src/lib/supabase.server.ts`, for future admin jobs. **No current feature uses it** | It bypasses Row Level Security completely, so whoever holds it can read and change every sponsor's data | See below |
 
 ### Never do this with the service-role key
 
@@ -43,8 +43,9 @@ Names and purposes only. Real values live in a git-ignored `.env.local` on each 
 - [ ] `git status` does not list a real env file.
 - [ ] `git ls-files | grep -i "\.env"` prints only `.env.example`.
 - [ ] `.env.example` holds placeholders such as `your-...`, with no long `eyJ...` string and no `sb_secret_` or `sb_publishable_` value.
-- [ ] `git grep -n SUPABASE_SERVICE_ROLE_KEY -- src` shows it only inside `src/lib/supabase/server.ts` (and a comment in `client.ts`).
+- [ ] `git grep -n SUPABASE_SERVICE_ROLE_KEY -- src` shows it only inside `src/lib/supabase.server.ts` (and a comment in `client.ts`).
 - [ ] No new `import.meta.env.VITE_` name has been added for something secret.
+- [ ] Nothing the browser loads imports `src/lib/supabase.server.ts`. The framework enforces this: its `.server.ts` name makes `npm run build` fail with "Import denied in client environment" (tested 2026-12-02).
 
 ## Before a release
 
