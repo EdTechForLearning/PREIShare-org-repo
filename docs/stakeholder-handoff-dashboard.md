@@ -6,14 +6,14 @@
 **Prepared by:** Isaac B (drafted with Claude Code from the repo's documents and route files)
 **Repo state described:** `main` at 6407532
 
-**In one line:** the dashboard home works as a responsive shell with clearly labeled placeholder data. It has no sign-in and no live data, and only the Home page exists on `main` (the other three planned pages are preserved at a git tag; see section 4).
+**In one line:** the dashboard home works as a responsive shell with clearly labeled placeholder data. Sponsors can sign up, sign in and sign out, and `/dashboard` is protected; the data on it is still placeholder, and only the Home page exists on `main` (the other three planned pages are preserved at a git tag; see section 4).
 
 ## 1. Demo today
 
 Live entry points: `src/routes/dashboard/route.tsx` (layout) and `src/routes/dashboard/index.tsx` (home). Run it with `npm install` then `npm run dev`, and open http://localhost:3000/dashboard.
 
 - Open `/dashboard`. The page title reads "Home".
-- **Header:** PREIshare name, the page title, and a plain-text label "Demo investor (placeholder, not signed in)". It has no menu, avatar or sign-out.
+- **Header:** PREIshare name, the page title, the signed-in sponsor's email and a Sign out button. Signed-out visitors to `/dashboard` are sent to `/auth/login`.
 - **Desktop and tablet (768px and up):** a persistent navigation column on the left with one link, Home, highlighted as the current page.
 - **Phone (below 768px):** the navigation column is replaced by a bar with an "Open menu" / "Close menu" button; the links appear when it is open.
 - **Home content, all placeholder data, each labeled "Mock data":**
@@ -56,7 +56,7 @@ So the next topic does not re-argue them. Sources: [dashboard-routing-plan.md](d
 ## 4. Known limitations
 
 - **Mock data only.** Metrics, breakdown and activity come from `src/fixtures/`, not a database. Nothing here is connected to Supabase or PostgreSQL.
-- **No authentication.** Anyone who opens the address sees the same content. The "Demo investor" label is static text, not a session. `src/lib/user.ts` is an unused stub.
+- **Authentication is new and only lightly checked.** Sign-up, sign-in and sign-out work against Supabase Auth, and the dashboard checks the session on the server. The dashboard content itself is still the same mock data for every signed-in sponsor, and listings are not built. `src/lib/user.ts` is an unused stub.
 - **Read-only.** No forms or actions that save anything.
 - **Only the Home page is on `main`.** Portfolio, Deals and Profile were removed to meet a route-tree requirement. The full four-page shell, with its verification and handoff documents, is preserved at git tag `sprint3-shell` (bb43cdb). Several documents still describe four pages: `docs/dashboard-routing-plan.md`, `docs/component-plan.md`, `docs/dashboard-ia.md`, `docs/preishare-dashboard-requirements.md` section 3, `docs/verification-checklist.md` and `docs/sprint3-handoff.md`. Treat them as describing the tagged version, and bring them in line with whichever version is chosen.
 - **Unused components remain.** `PortfolioTable`, `DealsList` and `ProfileCard` are built and typechecked but no route uses them.

@@ -6,7 +6,7 @@ The PREIshare investor dashboard, Sprint 3. Built with TanStack Start (a full-st
 React framework with file-based routing) and TypeScript.
 
 This sprint is a **shell only**: layout, navigation, and four investor pages filled
-with labeled mock data. There is no sign-in and no live data yet.
+with labeled mock data. Sponsors can sign up and sign in (Supabase Auth), and `/dashboard` requires a session; the dashboard numbers are still mock data and no listings screens exist yet.
 
 - Sprint handoff (what shipped, demo script, limits): [docs/sprint3-handoff.md](docs/sprint3-handoff.md)
 - Why it is built this way: [docs/architecture-decisions.md](docs/architecture-decisions.md)

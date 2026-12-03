@@ -21,7 +21,7 @@ The blueprint for the investor dashboard **shell**: which components exist, what
 
 | Region | Role | Component that owns it | Shown where |
 | --- | --- | --- | --- |
-| Header | PREIshare name, the current page title (the page's only `<h1>`) and a static "Demo investor (placeholder, not signed in)" label. No user menu, avatar or sign-out | `Header` | Every dashboard page |
+| Header | PREIshare name, the current page title (the page's only `<h1>`) and the signed-in sponsor's email with a Sign out button. No user menu or avatar | `Header` | Every dashboard page |
 | Navigation (desktop and tablet) | A vertical list of the four links with the current one highlighted | `Sidebar` (renders the links through `NavItems`) | Every dashboard page, from 768px wide |
 | Navigation (mobile) | The same links behind an "Open menu" / "Close menu" button | `MobileNav` | Every dashboard page, below 768px wide |
 | Main content | Where the current page renders; the page's only `<main>` | `AppShell` | Every dashboard page |
@@ -109,7 +109,7 @@ Props are written as name, plain-language type. "optional" means the parent may 
 | --- | --- | --- |
 | `MobileNav` as a separate component | **Built.** `Sidebar` is desktop and tablet only; `MobileNav` owns the phone menu and its open/closed state (local to MobileNav) | Each component has one job. Both read the same `NavItems`, so the links cannot drift apart. It was first built inside `Sidebar` and split out when this blueprint's named component was required. No drawer or overlay: the links expand in place |
 | `MetricCard` | **Built as `MetricCard`** | It was first named `StatsCard` (the name in `component-plan.md`) and renamed to match this blueprint. Same job: one reusable tile |
-| Header has a "user/placeholder label" | **Yes, as plain text only**: "Demo investor (placeholder, not signed in)". No menu, avatar, session object or sign-out | The label says it is not a real session, so it cannot imply working authentication |
+| Header has a "user/placeholder label" | **Yes, now real:** the signed-in sponsor's email (from the layout route's session check) and a Sign out button. No menu or avatar | Sign-in exists, so the label shows the real user. Header never talks to Supabase; it reads the user from the layout route's context and calls the sign-out server function |
 | Header takes `title` | **No props.** The title is read from `navConfig` | One source for the title, so it always equals the nav label |
 | Sidebar takes `items` | **No such prop.** Items are read from `navConfig` | Only one list of nav items may exist |
 | `PortfolioSummary` takes `headline`, `summaryLines`, `emptyMessage` | Takes `rows` only | A breakdown by property type; the page computes the rows. A free-text headline invites hard-coded copy and numbers inside the component |

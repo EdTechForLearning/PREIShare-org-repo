@@ -71,7 +71,7 @@ the **only** `<main>` (`id="main-content"`) on a dashboard page.
 `navConfig`. `AppShell` takes no title prop, so there is one source for the title. `Sidebar` is
 the persistent desktop and tablet navigation (768px up). `MobileNav` owns the phone-width menu
 (a toggle button reading "Open menu" or "Close menu", with `aria-expanded` and `aria-controls`;
-it closes when the route changes). Both render the same `NavItems`, so the links cannot differ. The dashboard `Header` shows the page title, the PREIshare name and a static "Demo investor (placeholder, not signed in)" label. It has no user menu, avatar or sign-out control.
+it closes when the route changes). Both render the same `NavItems`, so the links cannot differ. The dashboard `Header` shows the page title, the PREIshare name and the signed-in sponsor's email with a Sign out button (since the auth step; it was a static demo label before). It has no user menu or avatar.
 
 **Consequences.**
 - Page files in `src/routes/dashboard/` must not render `<main>` or `<h1>`.
