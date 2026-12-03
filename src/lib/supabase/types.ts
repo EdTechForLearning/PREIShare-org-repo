@@ -1,0 +1,87 @@
+// Database types for the Supabase client.
+// Mirrors supabase/migrations/20250321000000_property_listings.sql and
+// docs/data-model/property-listings-schema.md. If the table changes, change
+// the migration (as a new file), the design doc and this file together.
+import type { CurrencyCode, ListingStatus, PropertyType } from '../../types'
+
+export type Json =
+  | string
+  | number
+  | boolean
+  | null
+  | { [key: string]: Json | undefined }
+  | Json[]
+
+export type Database = {
+  public: {
+    Tables: {
+      property_listings: {
+        Row: {
+          id: string
+          owner_id: string
+          title: string
+          summary: string | null
+          property_type: PropertyType
+          street: string
+          unit: string | null
+          city: string
+          region: string | null
+          postal_code: string | null
+          country: string
+          asking_price: number | null
+          currency: CurrencyCode
+          status: ListingStatus
+          created_at: string
+          updated_at: string
+        }
+        Insert: {
+          // The database fills in id, created_at and updated_at.
+          id?: string
+          // Defaults to the signed-in user. The insert policy rejects any other id.
+          owner_id?: string
+          title: string
+          summary?: string | null
+          property_type: PropertyType
+          street: string
+          unit?: string | null
+          city: string
+          region?: string | null
+          postal_code?: string | null
+          country?: string
+          asking_price?: number | null
+          currency?: CurrencyCode
+          status?: ListingStatus
+          created_at?: string
+          updated_at?: string
+        }
+        Update: {
+          id?: string
+          owner_id?: string
+          title?: string
+          summary?: string | null
+          property_type?: PropertyType
+          street?: string
+          unit?: string | null
+          city?: string
+          region?: string | null
+          postal_code?: string | null
+          country?: string
+          asking_price?: number | null
+          currency?: CurrencyCode
+          status?: ListingStatus
+          created_at?: string
+          updated_at?: string
+        }
+        Relationships: []
+      }
+    }
+    Views: { [_ in never]: never }
+    Functions: { [_ in never]: never }
+    Enums: { [_ in never]: never }
+    CompositeTypes: { [_ in never]: never }
+  }
+}
+
+export type PropertyListingRow = Database['public']['Tables']['property_listings']['Row']
+export type PropertyListingInsert = Database['public']['Tables']['property_listings']['Insert']
+export type PropertyListingUpdate = Database['public']['Tables']['property_listings']['Update']
