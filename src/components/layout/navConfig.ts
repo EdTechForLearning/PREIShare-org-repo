@@ -3,6 +3,7 @@ export const dashboardNavigation = [
   { label: 'Portfolio', path: '/dashboard/portfolio', title: 'Portfolio' },
   { label: 'Deals', path: '/dashboard/deals', title: 'Deals' },
   { label: 'Profile', path: '/dashboard/profile', title: 'Profile' },
+  { label: 'Saved', path: '/saved', title: 'Saved' },
 ] as const
 
 export function getDashboardNavigationItem(pathname: string) {
