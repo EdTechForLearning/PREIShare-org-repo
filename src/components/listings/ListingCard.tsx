@@ -1,3 +1,4 @@
+import { SavePropertyButton } from './SavePropertyButton'
 import type { PropertyListingRow } from '../../lib/supabase/types'
 
 export type ListingCardProps = {
@@ -67,6 +68,8 @@ export function ListingCard({ listing }: ListingCardProps) {
       {listing.summary ? (
         <p className="line-clamp-3 text-sm leading-6 text-slate-600">{listing.summary}</p>
       ) : null}
+
+      <SavePropertyButton propertyId={listing.id} initiallySaved={false} />
     </article>
   )
 }
