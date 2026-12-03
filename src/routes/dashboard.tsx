@@ -1,6 +1,6 @@
 import { Outlet, createFileRoute, redirect } from '@tanstack/react-router'
-import { AppShell } from '../../components/dashboard/AppShell'
-import { getUser } from '../../lib/auth/session'
+import { AppShell } from '../components/dashboard/AppShell'
+import { getUser } from '../lib/auth/session'
 
 /**
  * Parent layout route for every /dashboard/* page.
@@ -19,7 +19,7 @@ import { getUser } from '../../lib/auth/session'
 export const Route = createFileRoute('/dashboard')({
   beforeLoad: async () => {
     const user = await getUser()
-    if (!user) throw redirect({ to: '/auth/login' })
+    if (!user) throw redirect({ to: '/login' })
     return { user }
   },
   component: DashboardLayout,

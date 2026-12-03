@@ -30,7 +30,7 @@ export function Header() {
         setError('Could not sign out. Try again.')
         return
       }
-      await navigate({ to: '/auth/login' })
+      await navigate({ to: '/login' })
     } catch {
       setError('Could not sign out. Try again.')
     } finally {
