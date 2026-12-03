@@ -40,8 +40,8 @@ and do not present the expected result as already verified.
   existing app session.
 - **Say:** “I’ll start with one investor’s account so we can see that
   investor’s own shortlist.”
-- **Privacy:** Signing in establishes the account context for the private
-  shortlist; the login screen alone does not prove database isolation.
+- **Privacy:** “Signing in lets us look at the shortlist for this account;
+  we’ll check separately that another investor can’t see it.”
 
 ### 2. Find an existing property
 
@@ -49,11 +49,10 @@ and do not present the expected result as already verified.
   property card. The card displays its listing title and details. A search
   route also exists, but do not rely on a Save control in search results unless
   that integration has first been confirmed.
-- **Expected:** On a card rendered by `ListingCard`, the save control is
-  **Save** before saving.
+- **Expected:** On a property card, the save control is **Save** before saving.
 - **Say:** “I’m choosing a property that already appears in PREIshare.”
-- **Privacy:** The listing is an existing property; this step does not make
-  the shared listing itself part of a public shortlist.
+- **Privacy:** “The property is already listed in PREIshare; I’m choosing it
+  for this investor’s personal shortlist.”
 
 ### 3. Save the property
 
@@ -66,9 +65,8 @@ and do not present the expected result as already verified.
   state is visible and confirmed.
 - **Say:** “This adds the property to Investor A’s shortlist, rather than
   changing the listing for everyone.”
-- **Privacy:** The intended shortlist belongs to the signed-in investor; a
-  visible button change by itself is not evidence that the database enforces
-  that ownership.
+- **Privacy:** “This shortlist is meant for Investor A, not for other
+  investors.”
 
 ### 4. Open Saved
 
@@ -78,8 +76,8 @@ and do not present the expected result as already verified.
   succeeded and the page loads, Investor A's saved property appears. A
   signed-out visitor is redirected to `/login`.
 - **Say:** “Here is the list attached to the account I signed in with.”
-- **Privacy:** The `/saved` page checks for a signed-in user and loads that
-  session's shortlist; do not enter or display a user ID.
+- **Privacy:** “This page shows the shortlist for the account we signed in
+  with.”
 
 ### 5. Demonstrate More Like This
 
@@ -90,10 +88,9 @@ and do not present the expected result as already verified.
   up to three similar listing titles appear. Other possible visible outcomes
   are **No similar listings yet.** or **Similar listings could not be loaded.
   Try again later.** Do not promise recommendations before they appear.
-- **Say:** “This looks for similar listings using the search capability the
-  app already has.”
-- **Privacy:** Similar listing suggestions are not another investor’s saved
-  list; the shortlist remains associated with the signed-in account.
+- **Say:** “If suggestions appear, they’ll show properties that may be similar
+  to this one.”
+- **Privacy:** “These suggestions are not another investor’s saved list.”
 
 ### 6. Sign in separately as Investor B
 
@@ -104,24 +101,23 @@ and do not present the expected result as already verified.
   This is an expected result to verify, not a confirmed live result.
 - **Say:** “Now we’re looking from a different investor’s account; Investor
   A’s shortlist should not come along with us.”
-- **Privacy:** Each investor should see only their own shortlist, enforced by
-  account ownership rather than by hiding a screen control.
+- **Privacy:** “Investor B should see only their own shortlist, not Investor
+  A’s.”
 
 ### 7. Return to Investor A and remove the property
 
 - **Do:** Sign back in as Investor A and return to the property card used in
   beat 3. Click **Saved — Remove** only if that is the label currently shown.
-  Wait for the action to finish. If the control instead says **Save**, stop:
-  the current card initializes as unsaved, so do not imply that removal has
-  succeeded.
+  Wait for the action to finish. If the control says **Save**, do not claim
+  that removal succeeded; check the rehearsal notes below.
 - **Expected:** A pending removal may show **Removing…**; after a successful
   removal the button returns to **Save**. A failed update shows **We could
   not update your shortlist. Nothing was changed. Please try again.** The
   `/saved` page itself does not currently render a Remove control.
 - **Say:** “I’m removing this property from Investor A’s shortlist, not
   deleting the listing for everyone.”
-- **Privacy:** The intended change removes Investor A's own saved entry; it
-  should not change another investor's shortlist or the shared listing.
+- **Privacy:** “This should remove the property from Investor A’s list only;
+  the listing stays available to others.”
 
 ### 8. Show the empty list
 
@@ -131,8 +127,8 @@ and do not present the expected result as already verified.
   expected empty state, not an observed rehearsal result.
 - **Say:** “With no properties saved, the shortlist is empty and ready for
   this investor to use again.”
-- **Privacy:** An empty list is still Investor A's account-specific view; it
-  does not expose or clear another investor's saved properties.
+- **Privacy:** “This empty list belongs to Investor A; it does not show or
+  clear another investor’s properties.”
 
 ## Click map
 
@@ -154,6 +150,10 @@ save demonstration unless search integration is verified separately.
 
 ## What not to claim
 
+- This is not a new website. Saved Properties extends the existing PREIshare
+  application using the same existing Vercel Hobby project.
+- This demo script is not proof that the change has been merged into `main` or
+  is already available on the public Production URL.
 - Saved Properties is not yet live on Production.
 - No new application or hosting project was created.
 - No second embedding column or similarity function was created.
@@ -176,10 +176,10 @@ save demonstration unless search integration is verified separately.
   so the requested shared Save control integration cannot be checked or
   claimed.
 - **Remove control/state:** `src/routes/saved.tsx` renders no Remove button.
-  `ListingCard` currently passes `initiallySaved={false}` to
-  `SavePropertyButton`, which initializes its state from that value. After
+  `ListingCard` currently initializes `SavePropertyButton` as unsaved. After
   returning to a card, the **Saved — Remove** label is not assured; verify the
-  control before attempting to demonstrate removal.
+  control before attempting to demonstrate removal. If it says **Save**,
+  stop and confirm the saved state before attempting removal.
 - **Observed versus expected:** No live rehearsal, database migration status,
   successful save/removal, recommendation result, or two-investor isolation
   result is recorded in this plan. The phrases under “Expected” describe what
