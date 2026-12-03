@@ -6,7 +6,7 @@
 
 ## Migration file
 
-- **Path:** `supabase/migrations/20250321000000_property_listings.sql`
+- **Path:** `supabase/migrations/20250321000000_sponsors_properties_rls.sql`
 - **What it creates:**
   - the `public.property_listings` table, with check rules on the columns;
   - an index on `owner_id`;
@@ -21,11 +21,13 @@ Use the Supabase dashboard (no extra tools needed):
 
 1. Open your project in the Supabase dashboard.
 2. In the left sidebar choose **SQL Editor**, then **New query**.
-3. Paste the **entire** contents of `supabase/migrations/20250321000000_property_listings.sql`.
+3. Paste the **entire** contents of `supabase/migrations/20250321000000_sponsors_properties_rls.sql`.
 4. Click **Run**. Expect "Success. No rows returned". The script runs as one unit, so if it errors, nothing is created. Read the message, fix the SQL, and run again.
 5. Open **Table Editor**, choose `property_listings`, and confirm the table exists and **RLS is enabled**. In **Authentication, then Policies**, confirm four policies are listed.
 
-Do not run the migration twice: it uses plain `create`, so a second run fails with "already exists" instead of silently skipping. To start over on a test project, drop the table first (`drop table public.property_listings cascade;`) and run it again.
+The migration is safe to run again. The table, index and function use `if not exists` or `create or replace`, and the trigger and policies are dropped and recreated, so a second run changes nothing and keeps existing rows. It never drops the table. If the table already exists with a different shape, the script leaves it as it is, and a change to the table needs a new migration file. To start over on a test project, drop the table first (`drop table public.property_listings cascade;`) and run it again.
+
+**File name note:** the file was first committed as `20250321000000_property_listings.sql` and renamed to `20250321000000_sponsors_properties_rls.sql` to match the required path. The contents are the same migration, now re-runnable, and it was applied once to the project under the old name. The project has no `supabase/config.toml` or recorded migration history, so the rename needs nothing in Supabase. The name says "sponsors" but there is no sponsors table: [the matrix](../data-model-and-rls-matrix.md) uses the sign-in identity (`auth.users`) and one table, `property_listings`.
 
 The Supabase command-line tool (`supabase db push`) can apply the same file, but this repo has not been set up for it (no `supabase/config.toml`, project not linked), so the dashboard is the path to use for now.
 
@@ -72,7 +74,8 @@ All four apply to `authenticated` users (signed in) only. `anon` (not signed in)
   - `anon` is denied on select and insert;
   - bad status, property type, negative price and blank title are rejected;
   - `updated_at` advances and `created_at` stays fixed.
-- **Not checked:** the migration has **not** been applied to the real Supabase project, and the real Supabase `auth` schema, real sign-up, and a second real account have not been tried. After applying, repeat the two-account test from the design doc's section 7.
+- **Also checked (2026-12-02, after the rename):** the file was reviewed against the matrix (RLS enabled, four policies with the right `USING` and `WITH CHECK`, every policy tied to `owner_id = auth.uid()`, no `USING (true)`, nothing for `anon`), re-run against the same 20 behavior checks after being applied twice, and applied three times with one existing row to confirm it keeps the row and does not duplicate policies or triggers.
+- **Not checked here:** the renamed file has not been re-run against the real Supabase project (the original was applied once, and the two-account test against the real project passed; see the verification checklist). The in-memory tests use a stand-in for Supabase's `auth` schema, not the real one.
 
 ## Open questions
 

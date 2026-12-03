@@ -23,7 +23,7 @@ A script drove headless Microsoft Edge through the real login, new-listing and l
 | 1.1 | `property_listings` exists in Supabase | PASS | An admin read of the table succeeded and returned 0 rows before the test. |
 | 1.2 | RLS is enabled on the listings table | PASS | Isaac confirmed RLS is enabled in the Supabase Table Editor, and User B's own-token read returned 0 of User A's rows while the anon key got `42501`. |
 | 1.3 | Policies match `docs/data-model/rls-policy-review.md` (select, insert, update, delete scoped to owner) | PASS | Isaac confirmed the policies in the Supabase dashboard under Authentication then Policies, and the script showed another user's rows could not be read, planted, updated or deleted (see 4.3). |
-| 1.4 | Migration file present: `supabase/migrations/20250321000000_property_listings.sql` | PASS | The file is the only entry in `supabase/migrations/` in the repo. |
+| 1.4 | Migration file present: `supabase/migrations/20250321000000_sponsors_properties_rls.sql` | PASS | The file is the only entry in `supabase/migrations/` in the repo. |
 
 ## 2. Authentication and session
 

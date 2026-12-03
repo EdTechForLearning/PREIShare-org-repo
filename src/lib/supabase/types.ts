@@ -1,5 +1,5 @@
 // Database types for the Supabase client.
-// Mirrors supabase/migrations/20250321000000_property_listings.sql and
+// Mirrors supabase/migrations/20250321000000_sponsors_properties_rls.sql and
 // docs/data-model/property-listings-schema.md. If the table changes, change
 // the migration (as a new file), the design doc and this file together.
 import type { CurrencyCode, ListingStatus, PropertyType } from '../../types'

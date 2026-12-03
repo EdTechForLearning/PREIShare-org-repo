@@ -2,7 +2,7 @@
 
 **Date:** 2026-12-02
 **Audience:** anyone writing or reviewing migrations, including beginners.
-**Status:** the contract for the database. It describes the table and policies that exist in `supabase/migrations/20250321000000_property_listings.sql`. If a migration or an agent's SQL differs from this file, stop and reconcile before applying it. Do not add tables or open policies without changing this file first.
+**Status:** the contract for the database. It describes the table and policies that exist in `supabase/migrations/20250321000000_sponsors_properties_rls.sql`. If a migration or an agent's SQL differs from this file, stop and reconcile before applying it. Do not add tables or open policies without changing this file first.
 
 **Source requirements:** [sponsor-auth-requirements.md](sponsor-auth-requirements.md). **Detailed column rules and rationale:** [data-model/property-listings-schema.md](data-model/property-listings-schema.md). **Policy explanations and apply steps:** [data-model/rls-policy-review.md](data-model/rls-policy-review.md).
 

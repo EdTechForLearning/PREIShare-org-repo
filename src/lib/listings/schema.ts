@@ -2,7 +2,7 @@
 // src/server/listings.ts and the forms built on top of them later.
 //
 // Field names, required fields, defaults and allowed values mirror
-// supabase/migrations/20250321000000_property_listings.sql and
+// supabase/migrations/20250321000000_sponsors_properties_rls.sql and
 // docs/data-model/property-listings-schema.md. Change them together.
 //
 // This is a small hand-written validator, not a library, so it adds no
