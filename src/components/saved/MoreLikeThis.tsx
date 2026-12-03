@@ -1,26 +1,10 @@
 import { useEffect, useState } from 'react'
+import { searchProperties } from '../../lib/property-search'
 import type { SavedProperty } from '../../types/saved-property'
 
 const MAX_SIMILAR = 3
 
-type SimilarProperty = {
-  id: string
-  title: string
-}
-
 type SearchStatus = 'loading' | 'ready' | 'error'
-
-function isRecord(value: unknown): value is Record<string, unknown> {
-  return typeof value === 'object' && value !== null
-}
-
-function isSimilarProperty(value: unknown): value is SimilarProperty {
-  return (
-    isRecord(value) &&
-    typeof value.id === 'string' &&
-    typeof value.title === 'string'
-  )
-}
 
 export function MoreLikeThis({ saved }: { saved: SavedProperty }) {
   const searchText = [
@@ -33,11 +17,10 @@ export function MoreLikeThis({ saved }: { saved: SavedProperty }) {
     .slice(0, 500)
     .trim()
 
-  const [results, setResults] = useState<SimilarProperty[]>([])
+  const [results, setResults] = useState<{ id: string; title: string }[]>([])
   const [status, setStatus] = useState<SearchStatus>('loading')
 
   useEffect(() => {
-    const controller = new AbortController()
     let active = true
 
     setStatus('loading')
@@ -49,26 +32,14 @@ export function MoreLikeThis({ saved }: { saved: SavedProperty }) {
           throw new Error('A listing description is required.')
         }
 
-        const params = new URLSearchParams({
-          q: searchText,
-          limit: String(MAX_SIMILAR + 1),
+        const matches = await searchProperties({
+          data: {
+            query: searchText,
+            matchCount: MAX_SIMILAR + 1,
+          },
         })
-        const response = await fetch(
-          `/api/properties/search?${params.toString()}`,
-          { signal: controller.signal },
-        )
-        const data: unknown = await response.json()
 
-        if (
-          !response.ok ||
-          !isRecord(data) ||
-          !Array.isArray(data.results) ||
-          !data.results.every(isSimilarProperty)
-        ) {
-          throw new Error('Similar property search failed.')
-        }
-
-        const recommendations = data.results
+        const recommendations = matches
           .filter((property) => property.id !== saved.property_id)
           .slice(0, MAX_SIMILAR)
 
@@ -77,7 +48,7 @@ export function MoreLikeThis({ saved }: { saved: SavedProperty }) {
           setStatus('ready')
         }
       } catch {
-        if (active && !controller.signal.aborted) {
+        if (active) {
           setStatus('error')
         }
       }
@@ -87,7 +58,6 @@ export function MoreLikeThis({ saved }: { saved: SavedProperty }) {
 
     return () => {
       active = false
-      controller.abort()
     }
   }, [saved.property_id, searchText])
 
