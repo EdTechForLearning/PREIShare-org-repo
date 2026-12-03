@@ -60,10 +60,10 @@ Row Level Security means the database itself checks every request and only retur
 | --- | --- | --- |
 | **SELECT** | Create | A signed-in sponsor can read a row only when `owner_id` equals their own user id |
 | **INSERT** | Create | A signed-in sponsor can add a row only when `owner_id` equals their own user id. This is a `WITH CHECK` rule on the new row |
-| **UPDATE** | **None (denied)** | The brief puts editing out of scope. When it is added, the rule is: own rows only, with `USING owner_id = auth.uid()` on the old row **and** `WITH CHECK owner_id = auth.uid()` on the new row, so a row cannot be handed to someone else |
-| **DELETE** | **None (denied)** | Out of scope the same way. When added: own rows only, `USING owner_id = auth.uid()` |
+| **UPDATE** | Create | A signed-in sponsor can change a row only when `owner_id` equals their own user id (`USING`, on the old row) **and** the changed row is still theirs (`WITH CHECK`), so a row cannot be handed to someone else |
+| **DELETE** | Create | A signed-in sponsor can delete a row only when `owner_id` equals their own user id |
 
-Choosing "no policy" for update and delete is the safe default: nothing can be changed or removed by mistake, and adding either later is a deliberate step that also changes the brief.
+**Decision (2026-12-02, migration step):** all four own-row policies are created now. The first draft of this document left UPDATE and DELETE without policies, because the brief puts editing and deleting out of scope. The migration step asks for all four, and own-row policies are the least-privilege way to allow them. **No editing or deleting screens are built this sprint;** the database simply does not stand in the way later. Every policy is limited to the owner, so none opens the table to anyone else.
 
 Further rules:
 - **No world-readable policy.** Do not add a rule that lets anyone read published listings unless the brief is changed to ask for it. Investors seeing sponsor listings is out of scope.
@@ -80,7 +80,7 @@ Further rules:
 | Check the session before showing `/dashboard` | Server (the layout route's `beforeLoad`) | As the user | Redirect to sign-in when there is no valid session |
 | List my listings | Server function called from a loader | As the user (RLS applies) | Returns only the signed-in sponsor's rows |
 | Create a listing | Server function | As the user | Validates the fields on the server. Does not accept an `owner_id` from the form; the database fills it from the session |
-| Update, delete | **Not built this sprint** | n/a | No policies exist, so they would be denied |
+| Update, delete | **Not built this sprint** (no screens) | As the user, when added | The own-row policies already exist, so no migration is needed to add them |
 | Admin or maintenance jobs | Out of scope | Service-role, server only | Nothing this sprint needs the service-role key |
 
 **Rules:**
@@ -90,14 +90,14 @@ Further rules:
 
 ## 6. Out of scope (for this design)
 
-Images and files, search and pgvector, editing and deleting, shared or multi-sponsor ownership, organizations and teams, investor access to listings, admin roles, and soft-delete.
+Images and files, search and pgvector, editing and deleting screens, shared or multi-sponsor ownership, organizations and teams, investor access to listings, admin roles, and soft-delete.
 
 ## 7. Checks the migration step must meet
 
 - [ ] The table `property_listings` has exactly the columns, types, defaults and checks in section 2.
 - [ ] `owner_id` is required and references `auth.users(id)` with `ON DELETE CASCADE`.
-- [ ] RLS is switched on, with exactly two policies: own-row SELECT and own-row INSERT (with the `WITH CHECK`), both for `authenticated` only.
-- [ ] No policy grants access to `anon` or to other sponsors' rows, and none exists for UPDATE or DELETE.
+- [ ] RLS is switched on, with exactly four policies, one per action, all for `authenticated` only: own-row SELECT, own-row INSERT (`WITH CHECK`), own-row UPDATE (`USING` and `WITH CHECK`) and own-row DELETE.
+- [ ] No policy grants access to `anon` or to other sponsors' rows, and none uses `USING (true)`. `anon` has no table privileges.
 - [ ] A trigger keeps `updated_at` current.
 - [ ] The SQL lives in a recorded migration file, not in clicks in the dashboard that nobody can replay.
 - [ ] Test with two sponsor accounts: each sees only their own rows, and inserting a row with the other sponsor's `owner_id` is rejected.

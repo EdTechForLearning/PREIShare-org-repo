@@ -45,7 +45,7 @@ PREIshare **sponsors** (the people who put property deals on the platform) need 
 - Payments, subscriptions and e-signature.
 - Document uploads and file storage.
 - Admin roles, an admin dashboard, and approving or moderating listings.
-- Editing and deleting listings (create and read only this sprint, unless this brief is changed).
+- Editing and deleting listings in the app (create and read only this sprint, unless this brief is changed). The database allows a sponsor to edit or delete only their own rows, so adding the screens later needs no database change.
 - Social login providers, magic links, password-reset polish and multi-factor authentication.
 - Investor sign-in, and anything that connects investors to sponsor listings.
 - Search, pgvector and any AI features.
