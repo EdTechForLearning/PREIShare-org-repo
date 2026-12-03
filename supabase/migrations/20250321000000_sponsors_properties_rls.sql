@@ -1,21 +1,35 @@
--- Migration: property_listings
--- Implements docs/data-model/property-listings-schema.md.
+-- Migration: sponsor-owned property listings with Row Level Security
+-- Implements docs/data-model-and-rls-matrix.md (the contract) and
+-- docs/data-model/property-listings-schema.md (column rules).
 -- Review notes and apply steps: docs/data-model/rls-policy-review.md.
+--
+-- What the matrix specifies, and so what this file creates:
+--   * ONE table, property_listings, owned through owner_id -> auth.users.
+--   * No separate sponsors or profiles table: a sponsor is an Auth user.
+--   * Four own-row policies (select, insert, update, delete) for authenticated.
+--   * No policy and no privileges for anon.
+-- Nothing else is created.
 --
 -- Run the whole file at once. Postgres runs a multi-statement script as one
 -- transaction when it is sent as a single query (as the Supabase SQL Editor
 -- and `supabase db push` do), so a failure leaves nothing half-created.
+--
+-- Safe to run again: tables, indexes and functions use IF NOT EXISTS or
+-- CREATE OR REPLACE, and triggers and policies are dropped and recreated. The
+-- table itself is never dropped, so existing rows are kept. (If the table
+-- already exists with a different shape, CREATE TABLE IF NOT EXISTS leaves it
+-- as it is; change an existing table with a new migration file instead.)
 
 -- ---------------------------------------------------------------------------
 -- Table
 -- ---------------------------------------------------------------------------
 
-create table public.property_listings (
+create table if not exists public.property_listings (
   id            uuid primary key default gen_random_uuid(),
 
   -- The sponsor who owns the row. Defaults to the signed-in user so the app
   -- does not need to send it; the insert policy below also checks it.
-  -- Deleting the auth user deletes their listings (decision in the design doc).
+  -- Deleting the auth user deletes their listings (decision in the matrix).
   owner_id      uuid not null default auth.uid()
                   references auth.users (id) on delete cascade,
 
@@ -49,10 +63,10 @@ comment on table public.property_listings is
 
 -- ---------------------------------------------------------------------------
 -- Index
--- Every query filters on owner_id. (A status index can wait; see the design doc.)
+-- Every query filters on owner_id. (A status index can wait; see the matrix.)
 -- ---------------------------------------------------------------------------
 
-create index property_listings_owner_id_idx
+create index if not exists property_listings_owner_id_idx
   on public.property_listings (owner_id);
 
 -- ---------------------------------------------------------------------------
@@ -60,7 +74,7 @@ create index property_listings_owner_id_idx
 -- On every update: refresh updated_at and keep created_at as it was.
 -- ---------------------------------------------------------------------------
 
-create function public.property_listings_before_update()
+create or replace function public.property_listings_before_update()
 returns trigger
 language plpgsql
 set search_path = ''
@@ -71,6 +85,8 @@ begin
   return new;
 end;
 $$;
+
+drop trigger if exists property_listings_before_update on public.property_listings;
 
 create trigger property_listings_before_update
   before update on public.property_listings
@@ -99,6 +115,7 @@ grant select, insert, update, delete
 alter table public.property_listings enable row level security;
 
 -- Read: only your own listings.
+drop policy if exists "property_listings_select_own" on public.property_listings;
 create policy "property_listings_select_own"
   on public.property_listings
   for select
@@ -106,6 +123,7 @@ create policy "property_listings_select_own"
   using (owner_id = (select auth.uid()));
 
 -- Create: the new row must be owned by you.
+drop policy if exists "property_listings_insert_own" on public.property_listings;
 create policy "property_listings_insert_own"
   on public.property_listings
   for insert
@@ -114,6 +132,7 @@ create policy "property_listings_insert_own"
 
 -- Edit: only your own rows (USING), and the result must still be yours
 -- (WITH CHECK), so a row cannot be handed to another sponsor.
+drop policy if exists "property_listings_update_own" on public.property_listings;
 create policy "property_listings_update_own"
   on public.property_listings
   for update
@@ -122,6 +141,7 @@ create policy "property_listings_update_own"
   with check (owner_id = (select auth.uid()));
 
 -- Delete: only your own rows.
+drop policy if exists "property_listings_delete_own" on public.property_listings;
 create policy "property_listings_delete_own"
   on public.property_listings
   for delete
