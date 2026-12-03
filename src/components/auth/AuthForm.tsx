@@ -108,11 +108,7 @@ export function AuthForm({
             ) : null}
           </div>
 
-          <button
-            type="submit"
-            disabled={pending}
-            className="min-h-11 cursor-pointer rounded-lg border border-[var(--line)] bg-[var(--lagoon-deep)] px-4 text-sm font-semibold text-white disabled:cursor-not-allowed disabled:opacity-60"
-          >
+          <button type="submit" disabled={pending} className="dash-button">
             {pending ? 'Please wait...' : submitLabel}
           </button>
         </form>

@@ -16,6 +16,8 @@ import { Route as SiteAboutRouteImport } from './routes/_site/about'
 import { Route as AuthLoginRouteImport } from './routes/auth/login'
 import { Route as AuthSignupRouteImport } from './routes/auth/signup'
 import { Route as DashboardIndexRouteImport } from './routes/dashboard/index'
+import { Route as DashboardListingsIndexRouteImport } from './routes/dashboard/listings/index'
+import { Route as DashboardListingsNewRouteImport } from './routes/dashboard/listings/new'
 
 const SiteRoute = SiteRouteImport.update({
   id: '/_site',
@@ -51,6 +53,16 @@ const DashboardIndexRoute = DashboardIndexRouteImport.update({
   path: '/',
   getParentRoute: () => DashboardRouteRoute,
 } as any)
+const DashboardListingsIndexRoute = DashboardListingsIndexRouteImport.update({
+  id: '/listings/',
+  path: '/listings/',
+  getParentRoute: () => DashboardRouteRoute,
+} as any)
+const DashboardListingsNewRoute = DashboardListingsNewRouteImport.update({
+  id: '/listings/new',
+  path: '/listings/new',
+  getParentRoute: () => DashboardRouteRoute,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/dashboard': typeof DashboardRouteRouteWithChildren
@@ -59,6 +71,8 @@ export interface FileRoutesByFullPath {
   '/auth/login': typeof AuthLoginRoute
   '/auth/signup': typeof AuthSignupRoute
   '/dashboard/': typeof DashboardIndexRoute
+  '/dashboard/listings/new': typeof DashboardListingsNewRoute
+  '/dashboard/listings/': typeof DashboardListingsIndexRoute
 }
 export interface FileRoutesByTo {
   '/about': typeof SiteAboutRoute
@@ -66,6 +80,8 @@ export interface FileRoutesByTo {
   '/auth/signup': typeof AuthSignupRoute
   '/': typeof SiteIndexRoute
   '/dashboard': typeof DashboardIndexRoute
+  '/dashboard/listings/new': typeof DashboardListingsNewRoute
+  '/dashboard/listings': typeof DashboardListingsIndexRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -76,6 +92,8 @@ export interface FileRoutesById {
   '/auth/signup': typeof AuthSignupRoute
   '/_site/': typeof SiteIndexRoute
   '/dashboard/': typeof DashboardIndexRoute
+  '/dashboard/listings/new': typeof DashboardListingsNewRoute
+  '/dashboard/listings/': typeof DashboardListingsIndexRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -86,8 +104,17 @@ export interface FileRouteTypes {
     | '/auth/login'
     | '/auth/signup'
     | '/dashboard/'
+    | '/dashboard/listings/new'
+    | '/dashboard/listings/'
   fileRoutesByTo: FileRoutesByTo
-  to: '/about' | '/auth/login' | '/auth/signup' | '/' | '/dashboard'
+  to:
+    | '/about'
+    | '/auth/login'
+    | '/auth/signup'
+    | '/'
+    | '/dashboard'
+    | '/dashboard/listings/new'
+    | '/dashboard/listings'
   id:
     | '__root__'
     | '/dashboard'
@@ -97,6 +124,8 @@ export interface FileRouteTypes {
     | '/auth/signup'
     | '/_site/'
     | '/dashboard/'
+    | '/dashboard/listings/new'
+    | '/dashboard/listings/'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -157,15 +186,33 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof DashboardIndexRouteImport
       parentRoute: typeof DashboardRouteRoute
     }
+    '/dashboard/listings/': {
+      id: '/dashboard/listings/'
+      path: '/listings'
+      fullPath: '/dashboard/listings/'
+      preLoaderRoute: typeof DashboardListingsIndexRouteImport
+      parentRoute: typeof DashboardRouteRoute
+    }
+    '/dashboard/listings/new': {
+      id: '/dashboard/listings/new'
+      path: '/listings/new'
+      fullPath: '/dashboard/listings/new'
+      preLoaderRoute: typeof DashboardListingsNewRouteImport
+      parentRoute: typeof DashboardRouteRoute
+    }
   }
 }
 
 interface DashboardRouteRouteChildren {
   DashboardIndexRoute: typeof DashboardIndexRoute
+  DashboardListingsNewRoute: typeof DashboardListingsNewRoute
+  DashboardListingsIndexRoute: typeof DashboardListingsIndexRoute
 }
 
 const DashboardRouteRouteChildren: DashboardRouteRouteChildren = {
   DashboardIndexRoute: DashboardIndexRoute,
+  DashboardListingsNewRoute: DashboardListingsNewRoute,
+  DashboardListingsIndexRoute: DashboardListingsIndexRoute,
 }
 
 const DashboardRouteRouteWithChildren = DashboardRouteRoute._addFileChildren(

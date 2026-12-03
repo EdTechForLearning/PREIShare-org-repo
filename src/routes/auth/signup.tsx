@@ -31,7 +31,7 @@ function SignupPage() {
       footer={
         <>
           Already have an account?{' '}
-          <Link to="/auth/login" className="font-semibold text-[var(--lagoon-deep)]">
+          <Link to="/auth/login" className="font-semibold dash-link">
             Sign in
           </Link>
         </>

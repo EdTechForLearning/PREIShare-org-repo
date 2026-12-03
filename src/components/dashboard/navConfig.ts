@@ -10,6 +10,7 @@
 /** The dashboard routes. Typed so a typo in a path fails typecheck. */
 export type DashboardPath =
   | '/dashboard'
+  | '/dashboard/listings'
 
 export type NavItemConfig = {
   readonly label: string
@@ -25,6 +26,7 @@ export type NavItemConfig = {
 
 export const dashboardNavItems: readonly NavItemConfig[] = [
   { label: 'Home', path: '/dashboard', title: 'Home', exact: true },
+  { label: 'Listings', path: '/dashboard/listings', title: 'Listings', exact: false },
 ]
 
 /** Strips one trailing slash so `/dashboard/` and `/dashboard` compare equal. */

@@ -27,7 +27,7 @@ function LoginPage() {
       footer={
         <>
           New sponsor?{' '}
-          <Link to="/auth/signup" className="font-semibold text-[var(--lagoon-deep)]">
+          <Link to="/auth/signup" className="font-semibold dash-link">
             Create an account
           </Link>
         </>
