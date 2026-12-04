@@ -19,6 +19,8 @@ import { Route as DashboardIndexRouteImport } from './routes/dashboard/index'
 import { Route as DashboardPropertiesRouteImport } from './routes/dashboard/properties'
 import { Route as DashboardListingsIndexRouteImport } from './routes/dashboard/listings/index'
 import { Route as DashboardListingsNewRouteImport } from './routes/dashboard/listings/new'
+import { Route as DashboardPropertiesIndexRouteImport } from './routes/dashboard/properties.index'
+import { Route as DashboardPropertiesNewRouteImport } from './routes/dashboard/properties.new'
 
 const SiteRoute = SiteRouteImport.update({
   id: '/_site',
@@ -69,6 +71,17 @@ const DashboardListingsNewRoute = DashboardListingsNewRouteImport.update({
   path: '/listings/new',
   getParentRoute: () => DashboardRoute,
 } as any)
+const DashboardPropertiesIndexRoute =
+  DashboardPropertiesIndexRouteImport.update({
+    id: '/',
+    path: '/',
+    getParentRoute: () => DashboardPropertiesRoute,
+  } as any)
+const DashboardPropertiesNewRoute = DashboardPropertiesNewRouteImport.update({
+  id: '/new',
+  path: '/new',
+  getParentRoute: () => DashboardPropertiesRoute,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof SiteIndexRoute
@@ -76,20 +89,23 @@ export interface FileRoutesByFullPath {
   '/login': typeof LoginRoute
   '/about': typeof SiteAboutRoute
   '/auth/signup': typeof AuthSignupRoute
-  '/dashboard/properties': typeof DashboardPropertiesRoute
+  '/dashboard/properties': typeof DashboardPropertiesRouteWithChildren
   '/dashboard/': typeof DashboardIndexRoute
   '/dashboard/listings/new': typeof DashboardListingsNewRoute
+  '/dashboard/properties/new': typeof DashboardPropertiesNewRoute
   '/dashboard/listings/': typeof DashboardListingsIndexRoute
+  '/dashboard/properties/': typeof DashboardPropertiesIndexRoute
 }
 export interface FileRoutesByTo {
   '/login': typeof LoginRoute
   '/about': typeof SiteAboutRoute
   '/auth/signup': typeof AuthSignupRoute
-  '/dashboard/properties': typeof DashboardPropertiesRoute
   '/': typeof SiteIndexRoute
   '/dashboard': typeof DashboardIndexRoute
   '/dashboard/listings/new': typeof DashboardListingsNewRoute
+  '/dashboard/properties/new': typeof DashboardPropertiesNewRoute
   '/dashboard/listings': typeof DashboardListingsIndexRoute
+  '/dashboard/properties': typeof DashboardPropertiesIndexRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -98,11 +114,13 @@ export interface FileRoutesById {
   '/login': typeof LoginRoute
   '/_site/about': typeof SiteAboutRoute
   '/auth/signup': typeof AuthSignupRoute
-  '/dashboard/properties': typeof DashboardPropertiesRoute
+  '/dashboard/properties': typeof DashboardPropertiesRouteWithChildren
   '/_site/': typeof SiteIndexRoute
   '/dashboard/': typeof DashboardIndexRoute
   '/dashboard/listings/new': typeof DashboardListingsNewRoute
+  '/dashboard/properties/new': typeof DashboardPropertiesNewRoute
   '/dashboard/listings/': typeof DashboardListingsIndexRoute
+  '/dashboard/properties/': typeof DashboardPropertiesIndexRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -115,17 +133,20 @@ export interface FileRouteTypes {
     | '/dashboard/properties'
     | '/dashboard/'
     | '/dashboard/listings/new'
+    | '/dashboard/properties/new'
     | '/dashboard/listings/'
+    | '/dashboard/properties/'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/login'
     | '/about'
     | '/auth/signup'
-    | '/dashboard/properties'
     | '/'
     | '/dashboard'
     | '/dashboard/listings/new'
+    | '/dashboard/properties/new'
     | '/dashboard/listings'
+    | '/dashboard/properties'
   id:
     | '__root__'
     | '/_site'
@@ -137,7 +158,9 @@ export interface FileRouteTypes {
     | '/_site/'
     | '/dashboard/'
     | '/dashboard/listings/new'
+    | '/dashboard/properties/new'
     | '/dashboard/listings/'
+    | '/dashboard/properties/'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -219,6 +242,20 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof DashboardListingsNewRouteImport
       parentRoute: typeof DashboardRoute
     }
+    '/dashboard/properties/': {
+      id: '/dashboard/properties/'
+      path: '/'
+      fullPath: '/dashboard/properties/'
+      preLoaderRoute: typeof DashboardPropertiesIndexRouteImport
+      parentRoute: typeof DashboardPropertiesRoute
+    }
+    '/dashboard/properties/new': {
+      id: '/dashboard/properties/new'
+      path: '/new'
+      fullPath: '/dashboard/properties/new'
+      preLoaderRoute: typeof DashboardPropertiesNewRouteImport
+      parentRoute: typeof DashboardPropertiesRoute
+    }
   }
 }
 
@@ -234,15 +271,28 @@ const SiteRouteChildren: SiteRouteChildren = {
 
 const SiteRouteWithChildren = SiteRoute._addFileChildren(SiteRouteChildren)
 
+interface DashboardPropertiesRouteChildren {
+  DashboardPropertiesNewRoute: typeof DashboardPropertiesNewRoute
+  DashboardPropertiesIndexRoute: typeof DashboardPropertiesIndexRoute
+}
+
+const DashboardPropertiesRouteChildren: DashboardPropertiesRouteChildren = {
+  DashboardPropertiesNewRoute: DashboardPropertiesNewRoute,
+  DashboardPropertiesIndexRoute: DashboardPropertiesIndexRoute,
+}
+
+const DashboardPropertiesRouteWithChildren =
+  DashboardPropertiesRoute._addFileChildren(DashboardPropertiesRouteChildren)
+
 interface DashboardRouteChildren {
-  DashboardPropertiesRoute: typeof DashboardPropertiesRoute
+  DashboardPropertiesRoute: typeof DashboardPropertiesRouteWithChildren
   DashboardIndexRoute: typeof DashboardIndexRoute
   DashboardListingsNewRoute: typeof DashboardListingsNewRoute
   DashboardListingsIndexRoute: typeof DashboardListingsIndexRoute
 }
 
 const DashboardRouteChildren: DashboardRouteChildren = {
-  DashboardPropertiesRoute: DashboardPropertiesRoute,
+  DashboardPropertiesRoute: DashboardPropertiesRouteWithChildren,
   DashboardIndexRoute: DashboardIndexRoute,
   DashboardListingsNewRoute: DashboardListingsNewRoute,
   DashboardListingsIndexRoute: DashboardListingsIndexRoute,

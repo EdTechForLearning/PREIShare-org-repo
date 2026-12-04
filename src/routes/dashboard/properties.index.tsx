@@ -1,4 +1,4 @@
-import { createFileRoute, redirect, useRouter } from '@tanstack/react-router'
+import { Link, createFileRoute, redirect, useRouter } from '@tanstack/react-router'
 import { createServerFn } from '@tanstack/react-start'
 import { getUser } from '../../lib/auth/session'
 import { formatDate, formatMoney } from '../../lib/format'
@@ -59,7 +59,11 @@ const loadSponsorProperties = createServerFn({ method: 'GET' }).handler(
   },
 )
 
-export const Route = createFileRoute('/dashboard/properties')({
+// The list page for /dashboard/properties. src/routes/dashboard/properties.tsx is
+// the layout above it, and properties.new.tsx is the form beside it. Keeping the
+// list's loader here means it runs only when the list is shown, and again each
+// time the visitor comes back to it, so a property just created appears.
+export const Route = createFileRoute('/dashboard/properties/')({
   loader: () => loadSponsorProperties(),
   pendingMs: 200,
   pendingComponent: PropertiesLoading,
@@ -106,11 +110,17 @@ function PropertiesPage() {
 
   return (
     <section className="grid gap-4">
-      <div className="grid gap-1">
-        <h2 className="m-0 text-xl font-semibold text-[var(--sea-ink)]">Your properties</h2>
-        <p className="m-0 text-sm text-[var(--sea-ink-soft)]">
-          Only listings that belong to your account. The database enforces this, not just this page.
-        </p>
+      <div className="flex flex-wrap items-start justify-between gap-3">
+        <div className="grid gap-1">
+          <h2 className="m-0 text-xl font-semibold text-[var(--sea-ink)]">Your properties</h2>
+          <p className="m-0 text-sm text-[var(--sea-ink-soft)]">
+            Only listings that belong to your account. The database enforces this, not just this
+            page.
+          </p>
+        </div>
+        <Link to="/dashboard/properties/new" className="dash-button">
+          Add property
+        </Link>
       </div>
 
       {error ? (
