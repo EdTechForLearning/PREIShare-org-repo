@@ -41,6 +41,7 @@ The repository uses npm (`package-lock.json` is committed). Do not mix in pnpm o
 | `/dashboard` | Dashboard home: three stat cards, portfolio summary, recent activity |
 | `/dashboard/listings` | The signed-in sponsor's own property listings (real data from Postgres), with an empty state |
 | `/dashboard/listings/new` | Form to add a listing |
+| `/dashboard/properties` | Compact list of the same sponsor-owned listings (title, address, type, price, status, date). Not in the sidebar; open it by URL |
 | `/dashboard/portfolio` | (Sprint 3 shell only; see the note at the top) Table of mock holdings |
 | `/dashboard/deals` | List of open deals from the sample listings |
 | `/dashboard/profile` | Mock investor profile card |
