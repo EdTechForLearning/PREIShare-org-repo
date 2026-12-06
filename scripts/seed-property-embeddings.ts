@@ -38,9 +38,13 @@ const PROPERTY_TYPES = ['multifamily', 'office', 'retail', 'industrial', 'mixed_
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i
 const DATA_FILE = new URL('../data/sample-properties.json', import.meta.url)
 
+// Stopping is done by throwing, and the exit code is set at the very end. Calling
+// process.exit() while a network connection is still closing prints a harmless but
+// alarming "Assertion failed" line on Windows.
+class Stop extends Error {}
+
 function die(message: string): never {
-  console.error(`\nSTOPPED: ${message}`)
-  process.exit(1)
+  throw new Stop(message)
 }
 
 /** Reads the JSON and returns the samples, or exits listing every problem found. */
@@ -176,6 +180,7 @@ async function main() {
 }
 
 main().catch((err) => {
-  console.error(err)
-  process.exit(1)
+  if (err instanceof Stop) console.error(`\nSTOPPED: ${err.message}`)
+  else console.error(err)
+  process.exitCode = 1
 })
