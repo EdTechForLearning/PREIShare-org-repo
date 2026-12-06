@@ -11,7 +11,7 @@
 ## Environment
 - Date tested: 2026-12-06
 - Supabase project (ref only): `otlxvalmsxmeblgtyxuy`. The pgvector migration and the `match_properties` migration are applied there.
-- App run method: local dev server (`npm run dev`, http://localhost:3000), driven in Microsoft Edge by an automated script. The deployed Vercel site was **not** tested.
+- App run method: local dev server (`npm run dev`, http://localhost:3000), driven in Microsoft Edge by an automated script. The deployed Vercel site was tested by hand by Isaac B after a redeploy (see "Live site" below).
 - Embedding model / dimension expected: OpenAI-style service, `text-embedding-3-small`, **1536** numbers (`EMBEDDING_DIMENSIONS`, and `extensions.vector(1536)` in the table). The service is a tutorial default, not a confirmed team decision.
 - **How the searches were run (read this before trusting the table).** The automated checks were run by Claude Code, not by a person clicking through the demo account. The agent has no password for the demo sponsor, so each run signed in as a **temporary test user holding copies of the same ten stored vectors and texts**, then deleted that user and the copies. The code path is identical (page, API route, helper, database function, Row Level Security), but nobody had yet repeated the queries signed in as the real demo sponsor. Isaac B has since done that for Q1 to Q3 on localhost (section "Check as the real demo sponsor" below). After every run the ten real sample rows were confirmed unchanged and the table held exactly those 10 rows.
 
@@ -52,7 +52,10 @@ Run by Isaac B on 2026-12-06, signed in as the demo sponsor, on the local dev se
 
 This closes the gap noted in the Environment section for the page, API and ranking: the real account sees its own ten listings, best match first, with the server's scores. The second-account and signed-out isolation checks above still rest on temporary accounts. Isaac B also searched "spaceship engine parts" as the demo sponsor: the page showed no results and the empty-state message "No close matches. Try describing the property in different words…", which confirms SC7 on the real account.
 
-**Live site (Vercel), tried once by Isaac B:** searching on the production site showed "Search is not available right now. Please try again in a moment." The same build works on localhost. The most likely cause is that `EMBEDDING_API_KEY` is not set in Vercel's Environment Variables, but that was **not checked in Vercel**, so it is an inference. The message is the designed friendly failure, with no key, SQL or detail shown.
+**Live site (Vercel), tried by Isaac B in two rounds.**
+- **Before the fix:** searching on the production site showed "Search is not available right now. Please try again in a moment." That is the designed friendly failure, with no key, SQL or detail shown. The cause was a missing `EMBEDDING_API_KEY`: Isaac's Vercel variable list held only the three Supabase variables and no embedding key.
+- **Fix:** `EMBEDDING_API_KEY` was added in Vercel as a Production secret (never a `VITE_` name), and the site was redeployed. An unauthenticated request to the live route returned the expected 401 before the redeploy, so the search code was already deployed.
+- **After the fix:** Isaac B reported the live site returns **the same results as localhost**. The exact queries and scores on the live site were not pasted back, so this line rests on that report. The key name is in Vercel only as a secret, and the service-role key is not there (security checklist row 1.6).
 
 ## Safety / edge cases
 | Case | Expected | Actual | PASS / FAIL |
@@ -102,7 +105,7 @@ This closes the gap noted in the Environment section for the page, API and ranki
   - **No rate limit on the search route.** Each search is one paid embedding call. Only signed-in users can reach it, but one user could run up cost.
   - No vector index (not needed at ten rows).
 - **Not run or not proven:**
-  - **The deployed Vercel site fails today.** The one live-site search showed "Search is not available right now." Likely cause, not yet confirmed: `EMBEDDING_API_KEY` is missing from Vercel's Environment Variables. Fix: add it as a server variable (never `VITE_`) and redeploy, then repeat one search on the live site.
+  - **The live site was confirmed by hand only.** After the key was added and the site redeployed, Isaac B reported the same results as localhost. No automated run was made against the live site, and its scores were not pasted back. Only the Production scope of Vercel's variables was checked.
   - Search speed was not measured, so the 5-second target (open question 5) is unchecked.
 - **Known ranking weaknesses on the sample set:**
   - Q1 and "cabin" put the mountain lodge (S2, no water) ahead of the lakeside A-frame (S1). Cause: sample text, not code.
@@ -118,5 +121,5 @@ This closes the gap noted in the Environment section for the page, API and ranki
 ## Sign-off
 - Checks run by: Claude Code (agent), 2026-12-06, as described above.
 - Verified by: Isaac B, who repeated Q1 to Q3 as the real demo sponsor on localhost (results above match the automated runs).
-- Ready to demo to a stakeholder? **YES for a local demo** (`npm run dev` with `.env.local` set). **NO for the deployed site** until the blocker below is cleared: it failed when tried.
-- Blockers before demo: the live site's search fails, most likely because `EMBEDDING_API_KEY` is not in Vercel's Environment Variables (redeploy needed after adding it). Optional: a decision on the Q1 ordering (S2 above S1).
+- Ready to demo to a stakeholder? **YES**, locally (`npm run dev` with `.env.local` set) and on the deployed site (hand-checked after the redeploy).
+- Blockers before demo: none. Open choice, not a blocker: whether to reword the S1 or S2 sample text so the lakeside listing ranks above the mountain lodge for Q1. Each search is a paid embedding call and the route has no rate limit, so keep the live URL to people you trust.
