@@ -4,7 +4,7 @@ Short notes for a beginner. They use the example query and sample listings from 
 
 ## What an embedding is
 
-An embedding is a list of numbers that stands for the **meaning** of some text. For us the text is either a property description or a buyer's search phrase. It is not a keyword index, and it is not a summary a person can read.
+An embedding is a list of numbers that stands for the meaning of some text. For us the text is either a property description or a buyer's search phrase. It is not a keyword index, and it is not a summary a person can read.
 
 Texts with similar meaning get lists of numbers that are close to each other. Texts with different meaning get lists that are far apart.
 
@@ -46,7 +46,7 @@ Search later does this: turn the buyer's query into numbers (generation), then c
 
 ## What I can explain to a teammate in 60 seconds
 
-Keyword search only finds the exact words you type. A buyer who types "quiet cabin near water" will miss a listing about "an A-frame retreat on a lake". An embedding fixes that. We send the listing text to a model, and it returns a long list of numbers that stands for the meaning of the text. We do the same for the buyer's search phrase. Texts with similar meaning get lists of numbers that are close together, so a lakeside retreat ends up near a "cabin near water" query and far from a downtown loft. We make the numbers in our server code, then save them next to each property in the database, so later we can compare them.
+Keyword search only finds the exact words you type. A buyer who types "quiet cabin near water" will miss a listing about "an A-frame retreat on a lake". An embedding fixes that. We send the listing text to a model, and it returns a long list of numbers that stands for the meaning of the text. We do the same for the buyers search phrase. texts with similar meaning get lists of numbers that are close together, so a lakeside retreat ends up near a "cabin near water" query and far from a downtown loft. We make the numbers in our server code, then save them next to each property in the database, so later we can compare them.
 
 ## Open questions before similarity ranking (Step 3)
 
