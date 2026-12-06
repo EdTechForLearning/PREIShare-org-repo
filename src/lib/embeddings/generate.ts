@@ -80,8 +80,18 @@ export async function generatePropertyEmbedding(
   }
 
   if (!response.ok) {
-    // Status only: the response body is not copied into the message.
-    return fail('PROVIDER_ERROR', `The embedding service returned HTTP ${response.status}.`)
+    // The body is never copied into the message. Only a short machine code such as
+    // "insufficient_quota" is kept, and only if it looks like one, so nothing else
+    // (a key echo, listing text) can leak through.
+    let reason = ''
+    try {
+      const err = ((await response.json()) as { error?: { code?: unknown; type?: unknown } })?.error
+      const code = typeof err?.code === 'string' ? err.code : err?.type
+      if (typeof code === 'string' && /^[a-z0-9_]{1,40}$/.test(code)) reason = ` (${code})`
+    } catch {
+      // Not JSON: status only.
+    }
+    return fail('PROVIDER_ERROR', `The embedding service returned HTTP ${response.status}${reason}.`)
   }
 
   let vector: unknown
