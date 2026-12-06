@@ -20,6 +20,8 @@ Names and purposes only. Real values live in a git-ignored `.env.local` on each 
 | `VITE_SUPABASE_ANON_KEY` | **Client-safe**, but only because Row Level Security is on | Normal requests as a signed-in user or a visitor. The server client (`src/lib/supabase.server.ts`) uses it plus the user's session, so RLS applies | It is designed to be public; the database rules, not the key, protect the data | Do not treat it as a way around RLS, and do not rely on it alone if a table has no policies |
 | `SUPABASE_URL` | Not a secret; the server-side name for the same address | Server code reads it first and falls back to `VITE_SUPABASE_URL` | Lets server code read the address without the `VITE_` name | Do not put a different value in it than `VITE_SUPABASE_URL` |
 | `SUPABASE_SERVICE_ROLE_KEY` | **Server-only secret** | Only the admin client in `src/lib/supabase.server.ts`, for future admin jobs. **No current feature uses it** | It bypasses Row Level Security completely, so whoever holds it can read and change every sponsor's data | See below |
+| `EMBEDDING_API_KEY` | **Server-only secret** | Only `src/lib/embeddings/generate.ts` (marked server-only, so a client import fails the build). Read inside the function, never at module scope | Pays for and authorizes calls to the embedding service; anyone holding it can spend your quota | Never a `VITE_` name, never committed, never in chat. Real value only in git-ignored `.env.local` |
+| `EMBEDDING_MODEL` | Not a secret (optional) | Same file. Defaults to `text-embedding-3-small` when unset. Must output 1536 numbers, the size of the database column | A model with another output size is rejected (`DIMENSION_MISMATCH`) | Saved into `embedding_model` with each vector |
 
 ### Never do this with the service-role key
 
