@@ -122,8 +122,8 @@ Each item passes or fails on something a tester can see. "Top N" means the first
 - The demo uses fake listings only, so sending their text to an outside embedding service is acceptable for the tutorial. **Real sponsor listings must not be sent without a separate decision.**
 
 **Open questions** (resolve in the design step, and record the answer here)
-1. Which embedding service, which model, which vector size and which distance measure (for example cosine)?
-2. For Q5, show an empty state or a labeled low-confidence list, and what similarity cutoff marks "not a confident match"?
+1. Which embedding service, which model, which vector size and which distance measure (for example cosine)? **Answered:** an OpenAI-style embeddings service, model `text-embedding-3-small`, 1536 numbers, cosine distance (see [embedding-data-model.md](embedding-data-model.md) and [match-properties-contract.md](match-properties-contract.md)). The service is a tutorial default, not a confirmed team decision.
+2. For Q5, show an empty state or a labeled low-confidence list, and what similarity cutoff marks "not a confident match"? **Answered 2026-12-06:** an empty state. Matches scoring below **0.25** are dropped on the server. Measured: nonsense queries top out at 0.166 and correct answers start at 0.357. See [match-properties-contract.md](match-properties-contract.md), section 7, for the data and its limits.
 3. Should a listing created or edited through the form be embedded automatically? If not, how does the operator re-run the load?
 4. How should a future buyer-facing search read listings without weakening the owner-only policies (for example a deliberate published-listings policy)? This brief does not answer it.
 5. What is the acceptable search time on the demo data? (Suggested: under 5 seconds in development, with a loading state shown meanwhile.)
