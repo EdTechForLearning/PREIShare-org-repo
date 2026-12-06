@@ -13,22 +13,22 @@ Add the storage that semantic property search needs: turn on pgvector in the Sup
 | Item | Value |
 | --- | --- |
 | Table | `public.property_listings`, **altered, not created**. It already exists with its owner column and four owner-only policies |
-| New column 1 | `embedding`: vector of **DIMENSION_TODO** numbers, **nullable** |
+| New column 1 | `embedding`: vector of **1536** numbers, **nullable** |
 | New column 2 | `embedding_model`: text, nullable, set whenever `embedding` is set |
 | Identifier and owner | Existing `id` (primary key) and `owner_id`. Not changed |
 | Embedded text | `title` plus `summary` (decided in the data model; this migration does not touch it) |
-| Dimension | **DIMENSION_TODO** until the gate in section 3 is passed |
+| Dimension | **1536** (gate in section 3 passed on 2026-12-06) |
 | Ranking style | Cosine distance, operator `<=>`, smaller is closer (section 6) |
 
 **Gaps in the data model that this plan fills** (review these, they are additions): the file name of the migration, which schema the extension lives in, the operator class for a future index, the pairing rule for the two columns, the rollback, and the verification queries.
 
 ## 3. Gate: pick the vector size before writing the migration
 
-The data model left the size as DIMENSION_TODO on purpose. **The migration cannot be written until it is replaced**, because the database stores the size inside the column type.
+**Passed on 2026-12-06:** the size is **1536**, taken from the migration step's specification, and DIMENSION_TODO was replaced in one pass. The database stores the size inside the column type, so the embedding model chosen later **must output 1536 numbers**. If it does not, change the size in one pass before any vector is stored. The original gate is kept below for the record.
 
 1. Choose the embedding model (a later step owns that choice and records it).
 2. Read the output size from that model's documentation.
-3. Replace DIMENSION_TODO with that number **in one pass**, in `embedding-data-model.md`, in this plan, in the migration and in the TypeScript types.
+3. Replace the placeholder with that number **in one pass**, in `embedding-data-model.md`, in this plan, in the migration and in the TypeScript types.
 4. Note for the choice: with the plain `vector` type, indexes (if added later) support up to 2,000 numbers per vector (check the current Supabase and pgvector documentation for the limit). A demo with no index is not affected, but a very large model output would make a later index impossible.
 
 If the number differs between any two places, that is a defect.
@@ -41,19 +41,19 @@ If the number differs between any two places, that is a defect.
 
 ## 4. Migration file and order (must not be reordered)
 
-**File:** `supabase/migrations/20250322000000_add_property_listing_embedding.sql`. A new file whose version sorts after the existing `20250321000000_sponsors_properties_rls.sql`. The existing migration is not edited. It is applied the same way as before: pasted whole into the Supabase SQL Editor (no command-line tool or database URL is set up).
+**File:** `supabase/migrations/20250315000000_enable_pgvector_properties.sql` (the name the migration step requires). **Ordering caveat:** its version sorts **before** the existing `20250321000000_sponsors_properties_rls.sql`, which creates the table this file alters. On a database that already has the table (the current project) it works. On a brand-new database that applies files strictly by name, it would run first and stop with a clear message. In that case apply `20250321000000_sponsors_properties_rls.sql` first, or rename this file to a later version such as `20250322000000_add_property_listing_embedding.sql`. The existing migration is not edited. It is applied the same way as before: pasted whole into the Supabase SQL Editor (no command-line tool or database URL is set up).
 
 | Order | Step | Why this order |
 | ---: | --- | --- |
 | 1 | Enable the extension `vector`, in the `extensions` schema, only if it is not already enabled | The vector column type and the comparison operators do not exist until the extension is on. A column that uses the type fails to create before this |
-| 2 | Add `embedding` (vector of DIMENSION_TODO, nullable, no default) and `embedding_model` (text, nullable) to `public.property_listings`, only if they do not already exist | The columns depend on the extension from step 1 |
+| 2 | Add `embedding` (vector of 1536, nullable, no default) and `embedding_model` (text, nullable) to `public.property_listings`, only if they do not already exist | The columns depend on the extension from step 1 |
 | 3 | Add one check rule named `property_listings_embedding_pair_check`: `embedding` and `embedding_model` are either both empty or both set | Stops a vector from being stored without the model that made it, so a mix of models can be detected. A load must therefore set both in the same update |
 | 4 | **No index** (section 7) | An index needs the column from step 2 and gives nothing at ten rows |
 | 5 | Run the verification queries (section 9), including the checks that the policies did not change | Confirms the shape before any code or data depends on it |
 
 Conventions, to match the first migration:
 - **Safe to run again:** use `if not exists` for the extension and the columns, and drop and recreate the check rule, so a second run changes nothing and keeps existing rows.
-- **Type reference:** write the column type with its schema, `extensions.vector(DIMENSION_TODO)`, so the migration does not depend on the search path.
+- **Type reference:** write the column type with its schema, `extensions.vector(1536)`, so the migration does not depend on the search path.
 - **Caution about re-runs:** `add column if not exists` silently keeps a column that already exists with a **different** size. Verification query 2 therefore checks the size, and a mismatch means a new migration, never an edit of this one.
 - **No policy or privilege changes.** The new columns sit on the same row, so the existing owner-only policies and the "no privileges for signed-out users" rule already cover them.
 
@@ -92,7 +92,7 @@ The two `EMBEDDING_` names are proposals, to be finalized with the provider choi
 Each item says what it proves. Sketches are illustrative; the migration step writes the exact queries.
 
 1. **The extension is installed:** look in `pg_extension` for `vector`. Expect one row, in the `extensions` schema.
-2. **The new columns have the planned shape:** read `format_type(atttypid, atttypmod)` from `pg_attribute` for `embedding` on `public.property_listings`. Expect the vector type with **DIMENSION_TODO's number**, and `text` for `embedding_model`. This is the check that catches a wrong-size column left by an earlier run.
+2. **The new columns have the planned shape:** read `format_type(atttypid, atttypmod)` from `pg_attribute` for `embedding` on `public.property_listings`. Expect the vector type with **1536**, and `text` for `embedding_model`. This is the check that catches a wrong-size column left by an earlier run.
 3. **Both are nullable:** `information_schema.columns` shows `is_nullable = 'YES'` for both.
 4. **Existing data is intact:** the row count is the same as before, and every existing row has an empty `embedding`.
 5. **The pairing rule exists:** `pg_constraint` lists `property_listings_embedding_pair_check`.
@@ -136,7 +136,7 @@ The migration alone is safe. **Loading vectors is not**, until these are done in
 
 ## 13. Open questions
 
-- Which model, and so which size, replaces DIMENSION_TODO (section 3)?
+- Which model is used? It must output 1536 numbers (section 3).
 - Should the sample load use the demo sponsor's own session under RLS, or a one-off local script with the service-role key? This is decided in the sample-load step, and the app itself never uses the key.
 - Is the pairing rule wanted, or is a note enough? It is included here because it makes a model mix detectable.
 

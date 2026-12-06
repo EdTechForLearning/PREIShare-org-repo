@@ -69,12 +69,13 @@ Rules:
 
 | Field | Type (logical) | Required | Notes |
 | --- | --- | --- | --- |
-| `embedding` | vector of **DIMENSION_TODO** numbers | **no (nullable, and stays nullable in this slice)** | Fixed length: the same for every row and for every query vector |
+| `embedding` | vector of **1536** numbers | **no (nullable, and stays nullable in this slice)** | Fixed length: the same for every row and for every query vector |
 | `embedding_model` | text | no, but set whenever `embedding` is set | The name of the model that produced the vector, so a mix of models in one table can be detected |
 
 ### The dimension placeholder
 
-- The vector size is written **DIMENSION_TODO** everywhere in this file, and it is the only way the size is written. No example number is used.
+- **The vector size is 1536** (decided 2026-12-06, taken from the migration step's specification). It is written as 1536 everywhere and nowhere as another number. It replaced the placeholder DIMENSION_TODO in one pass across the docs, the migration and (in the type step) the TypeScript types.
+- **The embedding model chosen later must produce 1536 numbers,** or the size is changed again in one pass before any vector is stored.
 - It is replaced with the real size **in one pass**, in this file, the migration and the TypeScript types, when the model is chosen in a later step.
 - **The query vector and every stored vector must come from the same model and have the same size.** A different size is rejected by the database at insert or search, and a different model with the same size would silently give meaningless rankings, which is why `embedding_model` exists.
 
@@ -107,7 +108,7 @@ The description is never replaced by the vector. The text is for the page, and t
 Adding the column is not free. The later steps must handle these:
 
 - **`select('*')` would send the vector to the page.** `src/server/listings.ts` has three `.select('*')` calls (list, create, update). After the column exists they would return the whole vector with every listing. Those calls must name their columns, as `properties.index.tsx` already does.
-- **The `Row` type changes.** `src/lib/supabase/types.ts` mirrors the table, so it needs the two new columns (typed with DIMENSION_TODO's size), and the insert and update types must make them optional.
+- **The `Row` type changes.** `src/lib/supabase/types.ts` mirrors the table, so it needs the two new columns (a vector of 1536 numbers), and the insert and update types must make them optional.
 - **The update policy covers the whole row.** A signed-in sponsor could, by calling the database directly, overwrite the `embedding` of their own listing. That only changes ranking among their own listings, but if it is unwanted a later step can restrict who may write the column.
 - **Each embedding save changes `updated_at`,** because an existing trigger refreshes it on every update. That is acceptable here.
 - **Sample data:** the sample listings S1 to S10 need a valid `property_type` each. The suggested mapping is `multifamily` for S1 to S5 and S8 (the closest available value, not embedded), `land` for S6 and S10, `industrial` for S7 and `office` for S9.
@@ -117,7 +118,7 @@ Adding the column is not free. The later steps must handle these:
 **In scope**
 - Two new columns on `property_listings`: `embedding` and `embedding_model`.
 - One embedding per listing, built from one fixed recipe.
-- One vector size, written DIMENSION_TODO until a model is chosen.
+- One vector size, 1536.
 
 **Out of scope (do not model yet)**
 - Several embeddings or embedding versions per listing.
@@ -133,7 +134,7 @@ Adding the column is not free. The later steps must handle these:
 - [ ] Every column has a purpose tied to the requirements, and every existing column it relies on is named exactly as in the migration (`summary`, not `description`).
 - [ ] The primary key (`id`) and the owner column (`owner_id`) are stated.
 - [ ] The embedding input recipe is explicit, including the empty-summary case.
-- [ ] The vector size is written as DIMENSION_TODO everywhere and nowhere as a number.
+- [ ] The vector size is 1536 everywhere and no other size appears.
 - [ ] The raw text and the vector are separate columns, and the vector can be recomputed.
 - [ ] `embedding` is nullable, and search skips listings without one.
 - [ ] The existing owner-only policies are unchanged, and no policy or privilege for signed-out users is added.
@@ -143,7 +144,7 @@ Adding the column is not free. The later steps must handle these:
 
 ## 13. Open questions
 
-1. Which embedding model, and therefore which size, replaces DIMENSION_TODO?
+1. Which embedding model is used? It must output 1536 numbers (the size now fixed in the column).
 2. Which distance measure does the search use, and does the database return a distance or a similarity? (It must match the sort direction, per the review questions.)
 3. Should the city and region be added to the embedding input? It could help queries about place and might add noise.
 4. Should the property type list gain a residential value, so the sample listings are labeled accurately? That would change the existing check rule, the TypeScript union and the labels, and is outside this slice unless decided.
