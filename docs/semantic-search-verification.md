@@ -50,7 +50,7 @@ Run by Isaac B on 2026-12-06, signed in as the demo sponsor, on the local dev se
 | family-friendly home close to good schools | 3 results: Four-bedroom house 0.625, Loft 0.304, Beachfront duplex 0.265 | YES, identical (3 results after the floor) |
 | downtown condo walkable to restaurant (typed in the singular) | 5 results: Loft 0.564, Studio by the train station 0.420, Office suite 0.335, Beachfront duplex 0.328, Distribution building 0.261 | Close. A slightly different query: top two as expected and the scores differ in the third decimal. The third and fourth results swap places (Office suite 0.335 now above Beachfront duplex 0.328), and the fifth differs (Distribution building 0.261 instead of Four-bedroom house 0.255). All of those are weak, close scores |
 
-This closes the gap noted in the Environment section for the page, API and ranking: the real account sees its own ten listings, best match first, with the server's scores. The second-account and signed-out isolation checks above still rest on temporary accounts. "spaceship engine parts" was not reported back from this run.
+This closes the gap noted in the Environment section for the page, API and ranking: the real account sees its own ten listings, best match first, with the server's scores. The second-account and signed-out isolation checks above still rest on temporary accounts. Isaac B also searched "spaceship engine parts" as the demo sponsor: the page showed no results and the empty-state message "No close matches. Try describing the property in different words…", which confirms SC7 on the real account.
 
 **Live site (Vercel), tried once by Isaac B:** searching on the production site showed "Search is not available right now. Please try again in a moment." The same build works on localhost. The most likely cause is that `EMBEDDING_API_KEY` is not set in Vercel's Environment Variables, but that was **not checked in Vercel**, so it is an inference. The message is the designed friendly failure, with no key, SQL or detail shown.
 
@@ -102,7 +102,6 @@ This closes the gap noted in the Environment section for the page, API and ranki
   - **No rate limit on the search route.** Each search is one paid embedding call. Only signed-in users can reach it, but one user could run up cost.
   - No vector index (not needed at ten rows).
 - **Not run or not proven:**
-  - "spaceship engine parts" was not repeated by a person as the demo sponsor (Q1 to Q3 were).
   - **The deployed Vercel site fails today.** The one live-site search showed "Search is not available right now." Likely cause, not yet confirmed: `EMBEDDING_API_KEY` is missing from Vercel's Environment Variables. Fix: add it as a server variable (never `VITE_`) and redeploy, then repeat one search on the live site.
   - Search speed was not measured, so the 5-second target (open question 5) is unchecked.
 - **Known ranking weaknesses on the sample set:**
