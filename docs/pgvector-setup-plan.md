@@ -122,6 +122,8 @@ To undo: drop the pairing rule, then drop the two columns. Leave the extension i
 
 ## 11. What must happen before any embeddings are loaded
 
+**Done in the sample-load step (2026-12-06):** items 1 to 3 below are in place. `src/server/listings.ts` selects named columns (`LISTING_COLUMNS`) and `ListingRow` omits the two embedding columns. The types in `src/lib/supabase/types.ts` include both columns, and `scripts/seed-property-embeddings.ts` writes them together. The list is kept for the record.
+
 The migration alone is safe. **Loading vectors is not**, until these are done in the next steps:
 1. The three `select('*')` calls in `src/server/listings.ts` name their columns, so a stored vector is not sent to the page with every listing.
 2. The `Row`, insert and update types in `src/lib/supabase/types.ts` include the two columns.
