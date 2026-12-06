@@ -116,7 +116,7 @@ This closes the gap noted in the Environment section for the page, API and ranki
   - The page is a standalone `/search`, not inside `/dashboard` as the brief first said. This keeps the same sign-in gate. Moving it is a file move.
   - In dev, the browser console shows `Cannot use 'in' operator … 'subscribe'` from the scaffold's router devtools panel. It also appears on `/login` and `/about`, so it is not from this work.
   - One check in the page test suite (signed-out redirect) failed once, directly after code edits while the dev server was recompiling, and passed on a full re-run and in 4 of 4 direct checks. The check read the address before the redirect finished; the test was not changed.
-- **Follow-ups for the next topic:** set `EMBEDDING_API_KEY` in Vercel and test the deployed page; repeat Q1 to Q3 once as the real demo sponsor; decide whether to rewrite the S1 or S2 sample text so the water listing wins Q1; add embedding on create and edit, and a re-embed command; add a rate limit; re-measure the floor whenever the model or the data set changes.
+- **Follow-ups for the next topic:** decide whether to rewrite the S1 or S2 sample text so the water listing wins Q1; add embedding on create and edit, and a re-embed command; add a rate limit; re-measure the floor whenever the model or the data set changes.
 
 ## Sign-off
 - Checks run by: Claude Code (agent), 2026-12-06, as described above.
