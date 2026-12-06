@@ -32,6 +32,15 @@ export const DEFAULT_MATCH_COUNT = 5
 /** The same cap the database function enforces. */
 export const MAX_MATCH_COUNT = 20
 export const MAX_QUERY_LENGTH = 1000
+/**
+ * Relevance floor: a match scoring below this is dropped, so a query with no real match
+ * (for example "spaceship engine parts") returns an empty list instead of five poor
+ * results (requirement SC7). Measured on the ten sample listings: nonsense queries top out
+ * at 0.166 and the weakest correct answer scores 0.357, so 0.25 sits in the gap. It is tied
+ * to this embedding model and this data: re-measure if either changes.
+ * See docs/match-properties-contract.md, section 7.
+ */
+export const MIN_SIMILARITY = 0.25
 
 // Friendly text only: no SQL, no key, no stack (requirement SC11).
 const UNAVAILABLE = 'Search is not available right now. Please try again in a moment.'
@@ -55,6 +64,7 @@ export async function searchPropertiesByText(
   supabase: SupabaseClient<Database>,
   query: string,
   matchCount: number = DEFAULT_MATCH_COUNT,
+  minSimilarity: number = MIN_SIMILARITY,
 ): Promise<PropertySearchResult> {
   const text = (query ?? '').trim()
   if (text === '') return fail('EMPTY_QUERY', 'Type what you are looking for.')
@@ -80,5 +90,6 @@ export async function searchPropertiesByText(
     return fail('SEARCH_FAILED', UNAVAILABLE)
   }
 
-  return { ok: true, matches: data ?? [] }
+  // Drop weak matches. The rest keep the database's order and exact scores.
+  return { ok: true, matches: (data ?? []).filter((m) => m.similarity >= minSimilarity) }
 }

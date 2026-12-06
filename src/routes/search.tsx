@@ -157,7 +157,8 @@ function SearchPage() {
 
         {status === 'done' && results.length === 0 ? (
           <p className="m-0 text-sm text-[var(--sea-ink-soft)]">
-            No results. The search only covers your own listings that have been prepared for search.
+            No close matches. Try describing the property in different words. The search only
+            covers your own listings that have been prepared for search.
           </p>
         ) : null}
 
