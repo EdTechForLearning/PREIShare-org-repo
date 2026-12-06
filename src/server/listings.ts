@@ -18,7 +18,13 @@ import type { FieldErrors } from '../lib/listings/schema'
 import { createServerSupabaseClient } from '../lib/supabase.server'
 import type { PropertyListingRow, PropertyListingUpdate } from '../lib/supabase/types'
 
-export type ListingRow = PropertyListingRow
+// What the app sends to the page: the table row WITHOUT the embedding columns.
+// A vector is 1536 numbers, so it is never selected here (docs/pgvector-setup-plan.md,
+// section 11). Keep this list in step with the columns in the migrations.
+export type ListingRow = Omit<PropertyListingRow, 'embedding' | 'embedding_model'>
+
+const LISTING_COLUMNS =
+  'id,owner_id,title,summary,property_type,street,unit,city,region,postal_code,country,asking_price,currency,status,created_at,updated_at'
 
 export type ListingsResult = { ok: true; listings: ListingRow[] } | { ok: false; error: string }
 
@@ -44,7 +50,7 @@ export const listMyListings = createServerFn({ method: 'GET' }).handler(
     const supabase = createServerSupabaseClient()
     const { data, error } = await supabase
       .from('property_listings')
-      .select('*')
+      .select(LISTING_COLUMNS)
       .eq('owner_id', user.id)
       .order('created_at', { ascending: false })
 
@@ -70,7 +76,7 @@ export const createListing = createServerFn({ method: 'POST' })
     const { data, error } = await supabase
       .from('property_listings')
       .insert({ ...parsed.data, owner_id: user.id }) // owner from the session only
-      .select('*')
+      .select(LISTING_COLUMNS)
       .single()
 
     if (error) {
@@ -103,7 +109,7 @@ export const updateListing = createServerFn({ method: 'POST' })
       .update(changes)
       .eq('id', id)
       .eq('owner_id', user.id)
-      .select('*')
+      .select(LISTING_COLUMNS)
       .maybeSingle()
 
     if (error) {

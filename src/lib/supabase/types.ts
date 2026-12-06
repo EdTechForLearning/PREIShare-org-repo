@@ -1,5 +1,6 @@
 // Database types for the Supabase client.
-// Mirrors supabase/migrations/20250321000000_sponsors_properties_rls.sql and
+// Mirrors supabase/migrations/20250321000000_sponsors_properties_rls.sql,
+// 20250315000000_enable_pgvector_properties.sql (embedding columns) and
 // docs/data-model/property-listings-schema.md. If the table changes, change
 // the migration (as a new file), the design doc and this file together.
 import type { CurrencyCode, ListingStatus, PropertyType } from '../../types'
@@ -33,6 +34,10 @@ export type Database = {
           status: ListingStatus
           created_at: string
           updated_at: string
+          // pgvector column (1536 numbers). The API returns and accepts it as text such as
+          // "[0.1,0.2,...]". NULL until generated. Never select it for the browser.
+          embedding: string | null
+          embedding_model: string | null
         }
         Insert: {
           // The database fills in id, created_at and updated_at.
@@ -53,6 +58,9 @@ export type Database = {
           status?: ListingStatus
           created_at?: string
           updated_at?: string
+          // Write both together (the table rejects one without the other).
+          embedding?: string | null
+          embedding_model?: string | null
         }
         Update: {
           id?: string
@@ -71,6 +79,8 @@ export type Database = {
           status?: ListingStatus
           created_at?: string
           updated_at?: string
+          embedding?: string | null
+          embedding_model?: string | null
         }
         Relationships: []
       }

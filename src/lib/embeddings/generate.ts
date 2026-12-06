@@ -5,12 +5,12 @@
 // so the API key can never end up in the browser bundle.
 import '@tanstack/react-start/server-only'
 
-import { EMBEDDING_DIMENSIONS } from './types'
+import { EMBEDDING_DIMENSIONS } from './types.ts'
 import type {
   EmbeddingFailure,
   EmbeddingResult,
   PropertyEmbeddingInput,
-} from './types'
+} from './types.ts'
 
 // Vendor choice (not yet confirmed by the team): an OpenAI-style embeddings
 // endpoint. The default model outputs 1536 numbers, matching the database column.
