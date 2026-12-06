@@ -86,7 +86,31 @@ export type Database = {
       }
     }
     Views: { [_ in never]: never }
-    Functions: { [_ in never]: never }
+    Functions: {
+      // supabase/migrations/20250315000001_match_properties_function.sql
+      // Contract: docs/match-properties-contract.md
+      match_properties: {
+        Args: {
+          // The search text as a vector, written as text: "[0.1,0.2,...]" (1536 numbers).
+          query_embedding: string
+          // Default 5. The function clamps it to 1..20.
+          match_count?: number
+        }
+        // Best match first. similarity = 1 - cosine distance, so HIGHER = BETTER.
+        // The embedding itself is never returned.
+        Returns: {
+          id: string
+          title: string
+          summary: string | null
+          property_type: PropertyType
+          city: string
+          region: string | null
+          asking_price: number | null
+          currency: CurrencyCode
+          similarity: number
+        }[]
+      }
+    }
     Enums: { [_ in never]: never }
     CompositeTypes: { [_ in never]: never }
   }
