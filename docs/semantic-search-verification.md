@@ -13,7 +13,7 @@
 - Supabase project (ref only): `otlxvalmsxmeblgtyxuy`. The pgvector migration and the `match_properties` migration are applied there.
 - App run method: local dev server (`npm run dev`, http://localhost:3000), driven in Microsoft Edge by an automated script. The deployed Vercel site was **not** tested.
 - Embedding model / dimension expected: OpenAI-style service, `text-embedding-3-small`, **1536** numbers (`EMBEDDING_DIMENSIONS`, and `extensions.vector(1536)` in the table). The service is a tutorial default, not a confirmed team decision.
-- **How the searches were run (read this before trusting the table).** The automated checks were run by Claude Code, not by a person clicking through the demo account. The agent has no password for the demo sponsor, so each run signed in as a **temporary test user holding copies of the same ten stored vectors and texts**, then deleted that user and the copies. The code path is identical (page, API route, helper, database function, Row Level Security), but nobody has yet repeated the queries signed in as the real demo sponsor. After every run the ten real sample rows were confirmed unchanged and the table held exactly those 10 rows.
+- **How the searches were run (read this before trusting the table).** The automated checks were run by Claude Code, not by a person clicking through the demo account. The agent has no password for the demo sponsor, so each run signed in as a **temporary test user holding copies of the same ten stored vectors and texts**, then deleted that user and the copies. The code path is identical (page, API route, helper, database function, Row Level Security), but nobody had yet repeated the queries signed in as the real demo sponsor. Isaac B has since done that for Q1 to Q3 on localhost (section "Check as the real demo sponsor" below). After every run the ten real sample rows were confirmed unchanged and the table held exactly those 10 rows.
 
 ## Data checks
 | Check | Result | Notes |
@@ -40,6 +40,19 @@ Scores are `similarity` (1 minus cosine distance, higher is closer), exactly as 
 - Did semantic search beat exact-keyword matching? **YES**
 - Evidence (one sentence): S3 says "elementary school" and never "primary school", yet it ranked first for T2 at 0.468 with the next result at 0.253, while the keyword baseline (every query word must appear in the listing text) returned 0 listings for T1, T2, T3 and for the requirement queries Q1, Q2 and Q3.
 - **Caveats.** The keyword baseline was simulated in a script over the same title and summary text, not run as a database query. T1 is not a pure zero-overlap trap: some single words ("shore", "vacationers") do occur in S1 and S8, only the full set does not. The sample set is small, and S3 is the only school listing, so a win there is easier than it would be on a large data set.
+
+## Check as the real demo sponsor
+Run by Isaac B on 2026-12-06, signed in as the demo sponsor, on the local dev server at `/search`. The results were pasted back and compared with the automated runs above.
+
+| Query typed | Results shown (title and score) | Matches the automated run? |
+| --- | --- | --- |
+| quiet cabin near water with good rental upside | 5 results: Log lodge 0.564, A-frame retreat 0.551, Beachfront duplex 0.436, Four-bedroom house 0.351, Wooded lot 0.350 | YES, identical order and scores |
+| family-friendly home close to good schools | 3 results: Four-bedroom house 0.625, Loft 0.304, Beachfront duplex 0.265 | YES, identical (3 results after the floor) |
+| downtown condo walkable to restaurant (typed in the singular) | 5 results: Loft 0.564, Studio by the train station 0.420, Office suite 0.335, Beachfront duplex 0.328, Distribution building 0.261 | Close. A slightly different query: top two as expected and the scores differ in the third decimal. The third and fourth results swap places (Office suite 0.335 now above Beachfront duplex 0.328), and the fifth differs (Distribution building 0.261 instead of Four-bedroom house 0.255). All of those are weak, close scores |
+
+This closes the gap noted in the Environment section for the page, API and ranking: the real account sees its own ten listings, best match first, with the server's scores. The second-account and signed-out isolation checks above still rest on temporary accounts. "spaceship engine parts" was not reported back from this run.
+
+**Live site (Vercel), tried once by Isaac B:** searching on the production site showed "Search is not available right now. Please try again in a moment." The same build works on localhost. The most likely cause is that `EMBEDDING_API_KEY` is not set in Vercel's Environment Variables, but that was **not checked in Vercel**, so it is an inference. The message is the designed friendly failure, with no key, SQL or detail shown.
 
 ## Safety / edge cases
 | Case | Expected | Actual | PASS / FAIL |
@@ -76,7 +89,7 @@ Scores are `similarity` (1 minus cosine distance, higher is closer), exactly as 
 | SC9: on Q1 to Q3 the keyword baseline returns 0 and semantic search returns the matches | YES | baseline 0 listings for Q1, Q2, Q3 (and T1 to T3), simulated in a script, not a database query |
 | SC10: blank query shows a message and does not search. Over 1000 characters is rejected | YES | no request sent for a blank page query. API 400 for blank and for 1001 characters |
 | SC11: loading state while searching. Friendly error with no key, SQL or stack | YES | loading state and disabled button observed. Failure paths checked with a real provider failure and with simulated 500, 401 and network failures |
-| SC12: second sponsor gets none of the demo listings. Signed-out request redirects to `/login` with no listing text | YES | tested with two temporary accounts and signed out. Not yet repeated with the real demo sponsor login |
+| SC12: second sponsor gets none of the demo listings. Signed-out request redirects to `/login` with no listing text | YES | tested with two temporary accounts and signed out. The real demo sponsor also saw only their own listings (section "Check as the real demo sponsor") |
 | SC13: search runs as the signed-in user under Row Level Security | YES | function is `SECURITY INVOKER`. Live check: signed-out role cannot execute it, signed-in can. The route uses the user's own client. The isolation test above would fail otherwise |
 | SC14: the embedding key is not in the browser bundle, tracked files or history, and no `VITE_` name holds it | YES | zero hits for key-shaped strings in files and in all history, zero for the real key value (compared without printing it), zero `VITE_EMBEDDING` names, zero server-only names in the built client files, `.env.local` ignored and untracked. The key is read only in `generate.ts` and the seed script |
 | SC15: boundaries respected, handoff states passed, failed and not run | YES | this report |
@@ -89,8 +102,8 @@ Scores are `similarity` (1 minus cosine distance, higher is closer), exactly as 
   - **No rate limit on the search route.** Each search is one paid embedding call. Only signed-in users can reach it, but one user could run up cost.
   - No vector index (not needed at ten rows).
 - **Not run or not proven:**
-  - The searches were not repeated by a person signed in as the real demo sponsor (see Environment).
-  - **The deployed Vercel site was not tested.** Search will fail there until `EMBEDDING_API_KEY` is set in Vercel's Environment Variables (server variable, never a `VITE_` name) and the site is redeployed.
+  - "spaceship engine parts" was not repeated by a person as the demo sponsor (Q1 to Q3 were).
+  - **The deployed Vercel site fails today.** The one live-site search showed "Search is not available right now." Likely cause, not yet confirmed: `EMBEDDING_API_KEY` is missing from Vercel's Environment Variables. Fix: add it as a server variable (never `VITE_`) and redeploy, then repeat one search on the live site.
   - Search speed was not measured, so the 5-second target (open question 5) is unchecked.
 - **Known ranking weaknesses on the sample set:**
   - Q1 and "cabin" put the mountain lodge (S2, no water) ahead of the lakeside A-frame (S1). Cause: sample text, not code.
@@ -105,6 +118,6 @@ Scores are `similarity` (1 minus cosine distance, higher is closer), exactly as 
 
 ## Sign-off
 - Checks run by: Claude Code (agent), 2026-12-06, as described above.
-- Verified by: Isaac B. **Pending**: to be confirmed after repeating Q1 to Q3 signed in as the demo sponsor.
-- Ready to demo to a stakeholder? **YES for a local demo** (`npm run dev` with `.env.local` set). **NO for the deployed site** until the blocker below is cleared.
-- Blockers before demo: `EMBEDDING_API_KEY` is not yet in Vercel's Environment Variables (deployed demo only). Optional but recommended: one run of Q1 to Q3 as the real demo sponsor, and a decision on the Q1 ordering (S2 above S1).
+- Verified by: Isaac B, who repeated Q1 to Q3 as the real demo sponsor on localhost (results above match the automated runs).
+- Ready to demo to a stakeholder? **YES for a local demo** (`npm run dev` with `.env.local` set). **NO for the deployed site** until the blocker below is cleared: it failed when tried.
+- Blockers before demo: the live site's search fails, most likely because `EMBEDDING_API_KEY` is not in Vercel's Environment Variables (redeploy needed after adding it). Optional: a decision on the Q1 ordering (S2 above S1).
