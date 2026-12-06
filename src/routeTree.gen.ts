@@ -17,6 +17,7 @@ import { Route as SiteAboutRouteImport } from './routes/_site/about'
 import { Route as AuthSignupRouteImport } from './routes/auth/signup'
 import { Route as DashboardIndexRouteImport } from './routes/dashboard/index'
 import { Route as DashboardPropertiesRouteImport } from './routes/dashboard/properties'
+import { Route as ApiPropertiesSearchRouteImport } from './routes/api/properties/search'
 import { Route as DashboardListingsIndexRouteImport } from './routes/dashboard/listings/index'
 import { Route as DashboardListingsNewRouteImport } from './routes/dashboard/listings/new'
 import { Route as DashboardPropertiesIndexRouteImport } from './routes/dashboard/properties.index'
@@ -61,6 +62,11 @@ const DashboardPropertiesRoute = DashboardPropertiesRouteImport.update({
   path: '/properties',
   getParentRoute: () => DashboardRoute,
 } as any)
+const ApiPropertiesSearchRoute = ApiPropertiesSearchRouteImport.update({
+  id: '/api/properties/search',
+  path: '/api/properties/search',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const DashboardListingsIndexRoute = DashboardListingsIndexRouteImport.update({
   id: '/listings/',
   path: '/listings/',
@@ -91,6 +97,7 @@ export interface FileRoutesByFullPath {
   '/auth/signup': typeof AuthSignupRoute
   '/dashboard/properties': typeof DashboardPropertiesRouteWithChildren
   '/dashboard/': typeof DashboardIndexRoute
+  '/api/properties/search': typeof ApiPropertiesSearchRoute
   '/dashboard/listings/new': typeof DashboardListingsNewRoute
   '/dashboard/properties/new': typeof DashboardPropertiesNewRoute
   '/dashboard/listings/': typeof DashboardListingsIndexRoute
@@ -102,6 +109,7 @@ export interface FileRoutesByTo {
   '/auth/signup': typeof AuthSignupRoute
   '/': typeof SiteIndexRoute
   '/dashboard': typeof DashboardIndexRoute
+  '/api/properties/search': typeof ApiPropertiesSearchRoute
   '/dashboard/listings/new': typeof DashboardListingsNewRoute
   '/dashboard/properties/new': typeof DashboardPropertiesNewRoute
   '/dashboard/listings': typeof DashboardListingsIndexRoute
@@ -117,6 +125,7 @@ export interface FileRoutesById {
   '/dashboard/properties': typeof DashboardPropertiesRouteWithChildren
   '/_site/': typeof SiteIndexRoute
   '/dashboard/': typeof DashboardIndexRoute
+  '/api/properties/search': typeof ApiPropertiesSearchRoute
   '/dashboard/listings/new': typeof DashboardListingsNewRoute
   '/dashboard/properties/new': typeof DashboardPropertiesNewRoute
   '/dashboard/listings/': typeof DashboardListingsIndexRoute
@@ -132,6 +141,7 @@ export interface FileRouteTypes {
     | '/auth/signup'
     | '/dashboard/properties'
     | '/dashboard/'
+    | '/api/properties/search'
     | '/dashboard/listings/new'
     | '/dashboard/properties/new'
     | '/dashboard/listings/'
@@ -143,6 +153,7 @@ export interface FileRouteTypes {
     | '/auth/signup'
     | '/'
     | '/dashboard'
+    | '/api/properties/search'
     | '/dashboard/listings/new'
     | '/dashboard/properties/new'
     | '/dashboard/listings'
@@ -157,6 +168,7 @@ export interface FileRouteTypes {
     | '/dashboard/properties'
     | '/_site/'
     | '/dashboard/'
+    | '/api/properties/search'
     | '/dashboard/listings/new'
     | '/dashboard/properties/new'
     | '/dashboard/listings/'
@@ -168,6 +180,7 @@ export interface RootRouteChildren {
   DashboardRoute: typeof DashboardRouteWithChildren
   LoginRoute: typeof LoginRoute
   AuthSignupRoute: typeof AuthSignupRoute
+  ApiPropertiesSearchRoute: typeof ApiPropertiesSearchRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -227,6 +240,13 @@ declare module '@tanstack/react-router' {
       fullPath: '/dashboard/properties'
       preLoaderRoute: typeof DashboardPropertiesRouteImport
       parentRoute: typeof DashboardRoute
+    }
+    '/api/properties/search': {
+      id: '/api/properties/search'
+      path: '/api/properties/search'
+      fullPath: '/api/properties/search'
+      preLoaderRoute: typeof ApiPropertiesSearchRouteImport
+      parentRoute: typeof rootRouteImport
     }
     '/dashboard/listings/': {
       id: '/dashboard/listings/'
@@ -307,6 +327,7 @@ const rootRouteChildren: RootRouteChildren = {
   DashboardRoute: DashboardRouteWithChildren,
   LoginRoute: LoginRoute,
   AuthSignupRoute: AuthSignupRoute,
+  ApiPropertiesSearchRoute: ApiPropertiesSearchRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)
