@@ -145,7 +145,7 @@ Adding the column is not free. The later steps must handle these:
 ## 13. Open questions
 
 1. Which embedding model is used? It must output 1536 numbers (the size now fixed in the column).
-2. Which distance measure does the search use, and does the database return a distance or a similarity? (It must match the sort direction, per the review questions.)
+2. ~~Which distance measure does the search use, and does the database return a distance or a similarity?~~ **Answered 2026-12-06:** cosine distance (`<=>`), ordered smallest first, and the function returns `similarity = 1 - distance`, higher is better. See [match-properties-contract.md](match-properties-contract.md).
 3. Should the city and region be added to the embedding input? It could help queries about place and might add noise.
 4. Should the property type list gain a residential value, so the sample listings are labeled accurately? That would change the existing check rule, the TypeScript union and the labels, and is outside this slice unless decided.
 5. Should an edit to a listing's title or summary clear its embedding, so a stale vector is never ranked? Or is a note in the handoff enough for this slice?
