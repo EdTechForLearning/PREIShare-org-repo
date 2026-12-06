@@ -26,9 +26,9 @@ Status values: `pass` | `fail` | `not-run`. A row is `pass` only if the check wa
 | 1.3 | No raw secrets committed in source or this checklist | `git ls-files`, key-pattern search, history search for the real values | pass | `.env.example` is the only env file tracked, `.env.local` is ignored, 0 key-shaped strings are in tracked files, and the real key values appear in 0 tracked files and 0 commits in all history. |
 | 1.4 | `.env.example` documents required vars without real values | Compared to `docs/env-var-checklist.md` | pass | The same 4 names in both (`VITE_SUPABASE_URL`, `VITE_SUPABASE_ANON_KEY`, `SUPABASE_URL`, `SUPABASE_SERVICE_ROLE_KEY`), and every value is a `your-...` placeholder. |
 | 1.5 | The built client files contain no secret or server-only code | Searched `.output/public` after `npm run build` | pass | 0 files contain the key value, `SUPABASE_SERVICE_ROLE_KEY`, `createAdminSupabaseClient`, `createServerSupabaseClient`, `service_role` or `loadSponsorProperties`. |
-| 1.6 | The hosting settings do not hold the service-role key | Cannot be seen from the repo | not-run | Isaac to look in Vercel under Settings, then Environment Variables. Nothing uses the key yet, so it should be absent. |
+| 1.6 | The hosting settings do not hold the service-role key | Isaac's list of the Vercel Environment Variables, pasted on 2026-12-06 (not seen by the agent directly) | pass | The list held exactly four variables, all scoped to Production: `EMBEDDING_API_KEY` (secret), `SUPABASE_URL`, `VITE_SUPABASE_ANON_KEY`, `VITE_SUPABASE_URL` (config) and nothing else. **`SUPABASE_SERVICE_ROLE_KEY` is not present.** The Preview and Development scopes were not listed, so they were not checked. |
 
-**Section result:** pass (one row not-run)
+**Section result:** pass
 
 ---
 
@@ -100,7 +100,7 @@ Status values: `pass` | `fail` | `not-run`. A row is `pass` only if the check wa
 - **The Secure cookie flag is production-only** and was read from the code, not observed.
 - **Tests ran on the dev server and in headless Edge only.** The production build was scanned but not driven, and no real phone, Safari or Firefox was used.
 - **Real sign-up and the confirmation email were not scripted** (email confirmation is on). Isaac's manual sign-up on the live site earlier is the evidence for that path.
-- **The live deployment was not tested while signed in** in this pass, and the hosting settings were not inspected (row 1.6).
+- **The live deployment was not tested while signed in** in this pass, and the hosting settings were not inspected in that pass. Row 1.6 was closed on 2026-12-06 from Isaac's Vercel variable list.
 - **The test scripts are not saved in the repo** and there is no CI, so these checks are not repeatable by a teammate without rewriting them.
 - **A route file imports the server module** (`properties.index.tsx`, inside a server function). That is safe and was confirmed by the bundle scan, but it depends on the framework's build guard staying in place.
 - **The browser Supabase module is unused.** TanStack Start blocks importing it from routed code unless a config option is approved, so a future change that imports it will fail the build until that is decided.
@@ -112,6 +112,6 @@ Status values: `pass` | `fail` | `not-run`. A row is `pass` only if the check wa
 
 **Ready to show stakeholders?** yes
 
-**Summary:** On 2026-12-03, against `main` at bdb653b, every required check passed on a live run with three accounts. A sponsor can sign in, sees only their own properties, and can create a property that Postgres records as theirs. A second sponsor sees none of the first sponsor's rows, including when calling the database directly with the public key, and a signed-out visitor is denied. Sign-out ends the session on the server, forged and stale cookies are rejected, and the session cookie is HttpOnly. The service-role key is not in the browser module, the built client files, the tracked files or the git history. Two rows are not-run (the hosting settings and the app-level update path), and the residual risks above are accepted for this stage.
+**Summary:** On 2026-12-03, against `main` at bdb653b, every required check passed on a live run with three accounts. A sponsor can sign in, sees only their own properties, and can create a property that Postgres records as theirs. A second sponsor sees none of the first sponsor's rows, including when calling the database directly with the public key, and a signed-out visitor is denied. Sign-out ends the session on the server, forged and stale cookies are rejected, and the session cookie is HttpOnly. The service-role key is not in the browser module, the built client files, the tracked files or the git history. One row is not-run (the app-level update path, 5.3). The other, the hosting settings (1.6), was closed on 2026-12-06. The residual risks above are accepted for this stage.
 
-**Sign-off:** Isaac B, 2026-12-03 (pending his confirmation of row 1.6)
+**Sign-off:** Isaac B, 2026-12-03. Row 1.6, which was pending his confirmation, was confirmed on 2026-12-06 (the service-role key is not in Vercel).
