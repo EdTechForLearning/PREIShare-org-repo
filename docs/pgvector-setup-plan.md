@@ -12,7 +12,7 @@ Add the storage that semantic property search needs: turn on pgvector in the Sup
 
 | Item | Value |
 | --- | --- |
-| Table | `public.property_listings`, **altered, not created**. It already exists with its owner column and four owner-only policies |
+| Table | `public.property_listings`. **Created if it does not exist** (same definition as the first migration, plus the embedding columns) and **altered if it does**. On the current project it already exists with its owner column and four owner-only policies |
 | New column 1 | `embedding`: vector of **1536** numbers, **nullable** |
 | New column 2 | `embedding_model`: text, nullable, set whenever `embedding` is set |
 | Identifier and owner | Existing `id` (primary key) and `owner_id`. Not changed |
@@ -36,17 +36,19 @@ If the number differs between any two places, that is a defect.
 ## 3a. What this migration is allowed to do
 
 1. Enable the `vector` extension.
-2. Add the two columns, and one rule that keeps them paired.
-3. Nothing else: no index, no policy change, no table drop, no data change.
+2. Create `property_listings` if it is missing, with a primary key (`id`), the listing text columns and the two embedding columns. If it exists, add just the two columns.
+3. Add the rule that keeps the two columns paired.
+4. Lock a newly created table down: switch Row Level Security on and remove signed-out privileges. This changes nothing on the current project, where both are already in place.
+5. Nothing else: no index, no policies (they come from the first migration), no table drop, no data change.
 
 ## 4. Migration file and order (must not be reordered)
 
-**File:** `supabase/migrations/20250315000000_enable_pgvector_properties.sql` (the name the migration step requires). **Ordering caveat:** its version sorts **before** the existing `20250321000000_sponsors_properties_rls.sql`, which creates the table this file alters. On a database that already has the table (the current project) it works. On a brand-new database that applies files strictly by name, it would run first and stop with a clear message. In that case apply `20250321000000_sponsors_properties_rls.sql` first, or rename this file to a later version such as `20250322000000_add_property_listing_embedding.sql`. The existing migration is not edited. It is applied the same way as before: pasted whole into the Supabase SQL Editor (no command-line tool or database URL is set up).
+**File:** `supabase/migrations/20250315000000_enable_pgvector_properties.sql` (the name the migration step requires). **Ordering:** its version sorts **before** the existing `20250321000000_sponsors_properties_rls.sql`. So this file **creates the table if it is missing**, using the same definition, and the later file finds it, skips the creation and adds the index, trigger, privileges and owner-only policies. It works in either order and on the current project. **Keep the two table definitions identical:** whichever file runs first creates the table, so a change to one must be made in a NEW migration, never by editing an applied file. The existing migration is not edited. It is applied the same way as before: pasted whole into the Supabase SQL Editor (no command-line tool or database URL is set up).
 
 | Order | Step | Why this order |
 | ---: | --- | --- |
 | 1 | Enable the extension `vector`, in the `extensions` schema, only if it is not already enabled | The vector column type and the comparison operators do not exist until the extension is on. A column that uses the type fails to create before this |
-| 2 | Add `embedding` (vector of 1536, nullable, no default) and `embedding_model` (text, nullable) to `public.property_listings`, only if they do not already exist | The columns depend on the extension from step 1 |
+| 2 | Create `public.property_listings` if it is missing (including `embedding`, a vector of 1536, nullable, and `embedding_model`, text, nullable), then add those two columns if an existing table lacks them | The columns depend on the extension from step 1 |
 | 3 | Add one check rule named `property_listings_embedding_pair_check`: `embedding` and `embedding_model` are either both empty or both set | Stops a vector from being stored without the model that made it, so a mix of models can be detected. A load must therefore set both in the same update |
 | 4 | **No index** (section 7) | An index needs the column from step 2 and gives nothing at ten rows |
 | 5 | Run the verification queries (section 9), including the checks that the policies did not change | Confirms the shape before any code or data depends on it |
@@ -55,7 +57,7 @@ Conventions, to match the first migration:
 - **Safe to run again:** use `if not exists` for the extension and the columns, and drop and recreate the check rule, so a second run changes nothing and keeps existing rows.
 - **Type reference:** write the column type with its schema, `extensions.vector(1536)`, so the migration does not depend on the search path.
 - **Caution about re-runs:** `add column if not exists` silently keeps a column that already exists with a **different** size. Verification query 2 therefore checks the size, and a mismatch means a new migration, never an edit of this one.
-- **No policy or privilege changes.** The new columns sit on the same row, so the existing owner-only policies and the "no privileges for signed-out users" rule already cover them.
+- **No policies are created here.** The new columns sit on the same row, so the owner-only policies from the first migration cover them. This file only switches Row Level Security on and removes signed-out privileges, which makes a table it creates safe to leave on its own (it denies everything until the policies arrive) and changes nothing on the current project.
 
 ## 5. Why "nullable" and why "no default"
 

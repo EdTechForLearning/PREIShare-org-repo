@@ -19,7 +19,7 @@ Decide exactly what the semantic search slice stores, what text becomes an embed
 
 **There is no new properties table.** The embedding is **one extra column on the existing `property_listings` table.** The table, its owner column and its Row Level Security policies stay as they are. (Row Level Security means the database only returns the rows the signed-in user owns.) Because the new column is part of the same row, the existing owner-only policies cover it automatically, and a search that reads the vector as the signed-in user can only rank that user's own listings, as the requirements demand.
 
-The change is a **new migration file** that adds the columns below. The existing migration is not edited.
+The change is a **new migration file** that adds the columns below. It also creates the table, with the same definition as the first migration, if it is missing, so a brand-new database works when migrations run in file-name order. The existing migration is not edited.
 
 ## 4. Identifiers
 
@@ -137,7 +137,7 @@ Adding the column is not free. The later steps must handle these:
 - [ ] The vector size is 1536 everywhere and no other size appears.
 - [ ] The raw text and the vector are separate columns, and the vector can be recomputed.
 - [ ] `embedding` is nullable, and search skips listings without one.
-- [ ] The existing owner-only policies are unchanged, and no policy or privilege for signed-out users is added.
+- [ ] The existing owner-only policies are unchanged, no new policy is added, and signed-out users get no privileges on the table.
 - [ ] The three `select('*')` calls and the `Row` type are on the to-do list for the type step.
 - [ ] The address is not part of the embedding input.
 - [ ] Out-of-scope items are listed so an agent does not invent them.
