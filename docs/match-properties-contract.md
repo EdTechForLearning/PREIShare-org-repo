@@ -73,4 +73,6 @@ Run in a local PostgreSQL with the real pgvector extension, not in the Supabase 
 
 Listings that do not belong in a result reach up to about 0.36 in Q1 to Q4. A cutoff near **0.40** would separate them from real matches and would remove every Q5 result. It is a suggestion from five queries on ten listings, not a verified setting.
 
+**Repeat searches (SC8).** The embedding service does not return exactly the same numbers for the same text on every call. Measured 2026-12-06: the same query, embedded four times, differed by up to about 0.0001 per number. So a repeated search can show a score that differs in the fourth decimal, and the **order** only changes if two listings score within roughly 0.001 of each other. The gaps in the sample data are far larger (the closest top pair, S2 and S1 for Q1, is 0.013 apart). The database function itself is fully deterministic for a given query vector, with ties broken by `id`.
+
 **Still open: the Q5 cutoff (SC7).** The function and the route always return the top 5, so a nonsense query still shows five low-scoring results, labeled with their real scores. SC7 is not met until the cutoff is applied, on the server, in the next step.
