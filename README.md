@@ -1,3 +1,9 @@
+# PREIshare
+
+PREIshare is a real-estate intelligence product. It takes property and market data and turns it into useful info so people can make better real-estate decisions. The web app is built with TypeScript, React, and TanStack Start. Right now this repo is the early starter version that the team is building on.
+
+---
+
 Welcome to your new TanStack Start app!
 
 # Getting Started
