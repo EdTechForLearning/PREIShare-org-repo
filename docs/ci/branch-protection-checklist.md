@@ -17,8 +17,8 @@ The workflow `.github/workflows/pr-ci.yml` shows a green or red result on every 
 
 GitHub only offers a check for selection after it has run at least once, so open (or find) a real PR into `main` first.
 
-- **Job to require:** the job `ci` in the workflow "PR CI". Its display name is **`Install, lint, typecheck, test, build`**.
-- In the branch rule's status check search box, GitHub lists a check by its job name. The PR page shows it as "PR CI / Install, lint, typecheck, test, build". **Use the exact name that appears on a real PR check run**, and do not retype it from this page.
+- **Job to require:** the job `ci` in the workflow "PR CI". Its display name is **`quality`**. The name is short and fixed on purpose: it does not list the steps, so adding or removing a step never changes it.
+- In the branch rule's status check search box, GitHub lists a check by its job name. The PR page shows it as "PR CI / quality". **Use the exact name that appears on a real PR check run**, and do not retype it from this page.
 - **Do not rename the job casually.** The rule matches by name. If the job's `name:` changes in the workflow, the old required check never reports again, and every PR waits forever on a check that does not exist. If the name must change, change the workflow and the rule together, then confirm on a PR.
 - The job runs all five automated stages as steps (install, lint, typecheck, test, build), so one required check covers all of them. There are no separate jobs to select.
 

@@ -12,7 +12,7 @@
 
 ## Scripts CI calls
 
-The job is one workflow, "PR CI", with one job named `ci`. It runs these steps in this order, and any failing step stops the job and turns the PR red. No step has `continue-on-error`.
+The job is one workflow, "PR CI", with one job whose id is `ci` and whose display name is `quality` (the name a branch rule requires, see `branch-protection-checklist.md`). It runs these steps in this order, and any failing step stops the job and turns the PR red. No step has `continue-on-error`.
 
 | # | CI step | package.json script | Exact local command | What it checks |
 |---|---------|---------------------|---------------------|----------------|
