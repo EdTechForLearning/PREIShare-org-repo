@@ -28,7 +28,8 @@ permissions:
 
 jobs:
   ci:
-    name: Install, lint, typecheck, test, build
+    # Required-check name for branch protection. Keep it stable: renaming it breaks the rule.
+    name: quality
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
