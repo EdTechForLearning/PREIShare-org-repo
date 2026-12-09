@@ -4,6 +4,8 @@
 **Written for:** teammates and a mentor, including beginners, and for the pipeline design step that comes next.
 **Status:** facts only. It has no workflow file and no secret values. Everything below was read from the repo at commit `369620e` on 2026-12-08. The three commands were last run in a clean clone on 2026-12-06 (see `pr-pain-and-goals.md`), and `npm run typecheck` was re-run in the working tree today (exit 0).
 
+> **Update 2026-12-08:** this file is a snapshot of the repo before ESLint and Vitest were added. Lint and test were MISSING when it was written. Isaac then approved both tools, and the scripts `lint` and `test` now exist. See `docs/ci/ci-scripts-notes.md` for the current script list. The rest of this file is left as it was.
+
 ## Purpose
 
 This lists what the repo can run automatically on a GitHub-hosted runner for pull requests, what would need secrets or outside services, and what stays with people. The pipeline design step must use only the package manager and script names found here. If a check is not in this file, it does not exist yet.

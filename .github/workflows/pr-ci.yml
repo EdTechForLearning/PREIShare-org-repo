@@ -1,5 +1,6 @@
 # .github/workflows/pr-ci.yml
-# Install, typecheck, build. Lint and test are MISSING in the repo (no scripts, no tools), so no step.
+# Install, lint, typecheck, test, build, in the order set by docs/ci/pipeline-design.md.
+# Script names and local commands: docs/ci/ci-scripts-notes.md.
 # Source of truth: docs/ci/pipeline-design.md and docs/ci/project-ci-inventory.md.
 # No secrets, no env block, no deploy. Humans still decide merge.
 
@@ -16,7 +17,7 @@ permissions:
 
 jobs:
   ci:
-    name: Install, typecheck, build
+    name: Install, lint, typecheck, test, build
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
@@ -35,10 +36,20 @@ jobs:
         # Clean install exactly as package-lock.json says.
         run: npm ci
 
+      - name: Lint
+        # package.json: "lint": "eslint .". Cheapest check, so it runs first.
+        # No continue-on-error: a failure turns the PR red.
+        run: npm run lint
+
       - name: Typecheck
         # package.json: "typecheck": "tsc --noEmit". Runs before build because a type
-        # error is the quicker, clearer failure. No continue-on-error: a failure turns the PR red.
+        # error is the quicker, clearer failure. No continue-on-error.
         run: npm run typecheck
+
+      - name: Test
+        # package.json: "test": "vitest run". "run" means one pass and exit (not watch mode),
+        # so the job can finish. Unit tests only, no database and no secrets. No continue-on-error.
+        run: npm run test
 
       - name: Build
         # package.json: "build": "vite build". Needs no env vars or secrets (confirmed in the

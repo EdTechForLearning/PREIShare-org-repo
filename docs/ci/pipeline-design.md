@@ -27,12 +27,12 @@ One workflow, one job, one Linux runner (GitHub's `ubuntu-latest`), with the sta
 | 1 | **Checkout** | Fetches the PR's code onto the empty runner | Required |
 | 2 | **Setup Node** | Installs the one Node version the repo names, and turns on the npm download cache | Required, but the version is an open question (see below) |
 | 3 | **Install** | `npm ci`, a clean install exactly as `package-lock.json` says | Required |
-| 4 | **Lint** | Style and quality check | **Gap: MISSING.** No lint script, tool or config exists, so this stage is not in the pipeline |
+| 4 | **Lint** | Style and common-bug check with ESLint | Required. Added 2026-12-08, once the team approved ESLint (before that it was a gap) |
 | 5 | **Typecheck** | `npm run typecheck` | Required |
-| 6 | **Test** | Automated tests | **Gap: MISSING.** No test script, tool or test files exist, so this stage is not in the pipeline |
+| 6 | **Test** | Automated unit tests with Vitest | Required. Added 2026-12-08, once the team approved Vitest (before that it was a gap) |
 | 7 | **Build** | `npm run build` | Required |
 
-So the real pipeline today is five steps: checkout, setup Node, install, typecheck, build. Stages 4 and 6 stay in this table on purpose, so the next person sees the slots exist and why they are empty. They must not be filled with a fake step.
+So the pipeline is seven steps: checkout, setup Node, install, lint, typecheck, test, build. Until 2026-12-08 stages 4 and 6 were empty slots, because the repo had no lint or test tools. Isaac approved ESLint and Vitest as new dev dependencies, so both stages now run real scripts. A stage must never be filled with a fake step, and any future stage needs a real script first.
 
 **Why this order.** Install comes before anything that needs `node_modules`. Typecheck comes before build because it is the faster and clearer failure, and a reviewer should see "type error in this file" before a long bundler error. Lint, if it ever exists, would sit next to typecheck, before tests and build. Test, if it ever exists, would sit before build.
 
@@ -41,9 +41,9 @@ So the real pipeline today is five steps: checkout, setup Node, install, typeche
 | Stage | Script or command (from `project-ci-inventory.md`) | Required on PR? |
 |-------|-----------------------------------------------------|-----------------|
 | Install | `npm ci` (an npm command, not a `package.json` script) | Yes |
-| Lint | **gap**, no `lint` script exists | No, nothing to run |
+| Lint | `npm run lint`, which runs `eslint .` (added 2026-12-08) | Yes |
 | Typecheck | `npm run typecheck`, which runs `tsc --noEmit` | Yes |
-| Test | **gap**, no `test` script exists | No, nothing to run |
+| Test | `npm run test`, which runs `vitest run` (added 2026-12-08) | Yes |
 | Build | `npm run build`, which runs `vite build` | Yes |
 
 **Deliberately not in the pipeline** (all are real scripts or commands, and the inventory says why they stay out):
@@ -94,7 +94,7 @@ The workflow must call only the names in the first table. If a command is not in
 - **Semantic search checks**, which need a paid embedding key and a database.
 - **Manual QA, product acceptance, security judgment and the final merge decision.** Those are Bucket C, and they stay with people.
 - **AI auto-merge** or unattended approval of PRs. AI review prompts may assist a person later, never replace them.
-- **Choosing or installing lint or test tools**, writing tests, upgrading dependencies, or fixing the `npm audit` findings.
+- **More lint or test tools** beyond ESLint and Vitest, browser end-to-end suites, tests that need a database or secrets, upgrading dependencies, or fixing the `npm audit` findings.
 - **Changing branch protection** from the workflow. That is an admin's setting in GitHub.
 - **Checking that `src/routeTree.gen.ts` is up to date.** It is a possible later idea, not part of this version.
 
@@ -109,14 +109,14 @@ The workflow must call only the names in the first table. If a command is not in
 | `npm run build` | Scripts table: `build`, Bucket A item 3 | 2, 5, 6 |
 
 - **Pain addressed:** teammates no longer rely on memory to install, typecheck and build before review, and reviewers see green or red on the PR page without checking out the branch.
-- **Not answered by this pipeline:** Pain 3 (no lint or test, so MISSING), Pain 7 (needs the required-check setting) and Pain 8 (generated file noise).
-- **Human boundary:** CI is a consistent signal. Green only means "installs, typechecks and builds". Reviewers still own the judgment on product, UX, security and merge.
+- **Not answered by this pipeline:** Pain 7 (needs the required-check setting) and Pain 8 (generated file noise).
+- **Human boundary:** CI is a consistent signal. Green only means "installs, lints, typechecks, passes its unit tests and builds". Reviewers still own the judgment on product, UX, security and merge.
 - **Success signals** from `pr-pain-and-goals.md` (a deliberate type error turns the typecheck red, a broken import fails the build, a known-good PR stays green, the log shows the Node version) are the tests for the workflow once it exists.
 
 ## Open questions / gaps
 
-- [ ] **Lint: MISSING.** Should the team add a lint tool? New libraries need explicit human sign-off (`AGENTS.md`). Until then the pipeline has no lint step and says so.
-- [ ] **Test: MISSING.** Should the team add a test tool, and what would the first test cover? Same sign-off. Any test that needs a database stays blocked until a safe test project exists (inventory, Bucket B).
+- [x] **Lint:** resolved 2026-12-08. ESLint added with Isaac's sign-off, script `lint`.
+- [x] **Test:** resolved 2026-12-08. Vitest added with Isaac's sign-off, script `test`. Tests that need a database stay blocked until a safe test project exists (inventory, Bucket B).
 - [ ] **Node version:** confirm 22 or choose another, and decide where it is written (`.nvmrc` or `engines`). Needed before the workflow step.
 - [ ] **Required check:** a repo admin has to turn on "require status checks" for `main`. We could not read the current rules (unverified).
 - [ ] **Vercel on PRs:** does Vercel's preview build show up as a check on a PR? Unverified. It matters for how the PR page reads once both appear.
@@ -126,4 +126,4 @@ The workflow must call only the names in the first table. If a command is not in
 
 ## Sign-off for next step
 
-When this design is stable, the next step may scaffold `.github/workflows/pr-ci.yml` from these stages only: checkout, setup Node with npm caching, `npm ci`, `npm run typecheck`, `npm run build`, on `pull_request` to `main`, no secrets, no deploy. The workflow may not add lint, test, audit, `typecheck:errors`, or anything else from the out-of-scope list. Before that step, the Node version question needs an answer.
+The workflow `.github/workflows/pr-ci.yml` runs these stages and nothing else: checkout, setup Node with npm caching, `npm ci`, `npm run lint`, `npm run typecheck`, `npm run test`, `npm run build`, on `pull_request` to `main`, no secrets, no deploy. It may not add audit, `typecheck:errors`, e2e tests or anything else from the out-of-scope list. Script names and local commands are in `docs/ci/ci-scripts-notes.md`. The Node version question is still open.
