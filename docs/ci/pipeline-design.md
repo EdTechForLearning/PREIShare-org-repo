@@ -122,7 +122,7 @@ The workflow must call only the names in the first table. If a command is not in
 - [ ] **Vercel on PRs:** does Vercel's preview build show up as a check on a PR? Unverified. It matters for how the PR page reads once both appear.
 - [ ] **Linux runner:** the clean-clone test ran on Windows. The first runner run is the first Linux evidence, including the line-endings note on `src/routeTree.gen.ts`.
 - [ ] **`"latest"` ranges:** five TanStack packages use `latest` in `package.json`. `npm ci` follows the lockfile, but a PR that changes the lockfile deserves a close look.
-- [ ] **Concurrency:** should a new push cancel the older run on the same PR? It saves minutes and is a small choice for the YAML step.
+- [x] **Concurrency:** resolved 2026-12-08. Yes: one run per PR, and a newer push cancels the older run (`cancel-in-progress: true`, group = workflow name + PR number). A cancelled run is replaced by the new run, so it is not a failure.
 
 ## Sign-off for next step
 
