@@ -1,5 +1,5 @@
 # .github/workflows/pr-ci.yml
-# Scaffold only: checkout, Node, install. Typecheck and build come in later steps.
+# Install, typecheck, build. Lint and test are MISSING in the repo (no scripts, no tools), so no step.
 # Source of truth: docs/ci/pipeline-design.md and docs/ci/project-ci-inventory.md.
 # No secrets, no env block, no deploy. Humans still decide merge.
 
@@ -16,7 +16,7 @@ permissions:
 
 jobs:
   ci:
-    name: Install dependencies
+    name: Install, typecheck, build
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
@@ -34,3 +34,13 @@ jobs:
       - name: Install dependencies
         # Clean install exactly as package-lock.json says.
         run: npm ci
+
+      - name: Typecheck
+        # package.json: "typecheck": "tsc --noEmit". Runs before build because a type
+        # error is the quicker, clearer failure. No continue-on-error: a failure turns the PR red.
+        run: npm run typecheck
+
+      - name: Build
+        # package.json: "build": "vite build". Needs no env vars or secrets (confirmed in the
+        # inventory). Runs after typecheck. No continue-on-error.
+        run: npm run build
