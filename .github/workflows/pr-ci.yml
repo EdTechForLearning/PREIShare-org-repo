@@ -10,6 +10,17 @@ on:
   pull_request:
     branches:
       - main
+    # Spelled out so it is clear that a new commit on an open PR (synchronize) re-runs CI.
+    types:
+      - opened
+      - synchronize
+      - reopened
+
+# One run per PR at a time. A newer push cancels the older, now outdated run, so the PR page
+# does not show stale red or green. The group names the workflow and the PR number.
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
 
 # The job only reads the repository contents.
 permissions:
