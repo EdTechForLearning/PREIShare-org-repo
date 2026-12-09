@@ -1,0 +1,36 @@
+# .github/workflows/pr-ci.yml
+# Scaffold only: checkout, Node, install. Typecheck and build come in later steps.
+# Source of truth: docs/ci/pipeline-design.md and docs/ci/project-ci-inventory.md.
+# No secrets, no env block, no deploy. Humans still decide merge.
+
+name: PR CI
+
+on:
+  pull_request:
+    branches:
+      - main
+
+# The job only reads the repository contents.
+permissions:
+  contents: read
+
+jobs:
+  ci:
+    name: Install dependencies
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v7
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v7
+        with:
+          # Proposed in docs/ci/pipeline-design.md (Node 22). Still waiting for a human to confirm.
+          node-version: "22"
+          # npm download cache, keyed on package-lock.json.
+          cache: npm
+
+      - name: Install dependencies
+        # Clean install exactly as package-lock.json says.
+        run: npm ci
