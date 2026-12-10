@@ -91,7 +91,7 @@ This needs **admin rights on the team repo** (`EdTechForLearning/PREIShare-org-r
 2. Protect `main`.
 3. Require status checks to pass before merging, and select **`quality`** (it appears on a PR as "PR CI / quality"). Do not rename the job without changing the rule, or every PR will wait on a check that never reports.
 4. Consider "require branches to be up to date before merging", and require a PR with at least one human approval.
-5. Do not require `typecheck:errors`, `npm audit`, or the Vercel check yet (the Vercel check has not been confirmed on PRs).
+5. Do not require `typecheck:errors`, `npm audit`, or the Vercel checks yet. The Vercel preview checks did show up on the first real PR (fork PR #1), but they are previews and not part of this gate, and they have not been checked on the team repo.
 
 **Status after verification:** [x] Not enabled yet (not confirmed by anyone) / [ ] Enabled on main. **Date enabled and by whom:** [fill in once an admin does it]
 **Evidence:** see `docs/ci/e2e-verification-log.md`, section 3.
@@ -104,13 +104,13 @@ These are limits we saw or designed around, not general CI advice.
 
 | Limit | Impact | Recommended next action |
 | --- | --- | --- |
-| **The workflow has never run on GitHub** | Everything about triggers, the check name, caching and cancellation comes from reading the file, not from a real run. It is registered on the fork with 0 runs, and it is not on the team repo | Open a draft PR into `main` and confirm the check appears and passes |
-| **Node and operating system mismatch** | The dry-run used Node 24 on Windows. CI is set to Node 22 on Ubuntu. ESLint and Vitest need Node 22.13 or newer | Confirm the Node version, write it in the repo, and watch the first real run |
+| **The workflow has run once, on the fork only** | On 2026-12-10 it ran on fork PR #1 and passed ("PR CI / quality", 26 seconds, two runs). That shows the trigger, the check name and the step order work. It is still not on the team repo's `main`, so a PR into the team repo shows no check (an accidental PR into the team repo, #29, showed none and was closed without merging). Cancelling an older run and the cache were not observed | Get the workflow onto the team repo's `main` through a reviewed PR, and watch the first run there |
+| **Node version not written in the repo** | The local dry-run used Node 24 on Windows. The real run used Node 22 on Ubuntu and passed, so the mismatch did not break CI. The exact 22.x patch was not recorded, and the version is still only set inside `pr-ci.yml`. ESLint and Vitest need Node 22.13 or newer | Write the Node version in the repo (one place) so laptops and CI match |
 | **Thin tests** | Only 20 tests, all for plain functions (formatting, the open-deal rule, listing validation). Nothing tests pages, sign-in, Supabase access or search, so green does not mean the app works | Add tests for the riskiest areas in a later sprint, with sign-off for any new tool |
 | **Secrets and Supabase / external services** | PR CI uses no secrets, so it cannot run anything that needs the database, the service-role key or the embedding key (Row Level Security checks, semantic search, the seed script) | Decide whether a separate test project and protected secrets are worth it. Never commit `.env` |
 | **Branch protection unverified** | Until the required check is on, a red PR can still be merged | Admin follows the checklist |
 | **Another open PR on the same files** | Team PR #26 ("Ci/pr checks", by `oakshone`, open since 2026-11-28) changes `.github/workflows/pr-ci.yml` and many `docs/ci/` files. Whoever merges second will get a conflict | Talk to the PR's owner before either merges |
-| **AI review trial was not independent** | The dry-run was done by the same model and session that drafted the prompts, on a made-up diff | Repeat it with a fresh chat assistant on a real PR |
+| **AI review trial is still on a made-up change** | The first trial was done by the same session that drafted the prompts. A second trial, in a fresh chat assistant, was saved in `docs/ci/sample-pr-review/ai-findings.md`. It found the planted privacy mistake and kept to the output shape, but only after the output-shape section was pasted with the system instruction, and the change was a teaching sample, not real work | Fix the prompt pack so the shape is pasted with the rules, then try a real PR |
 | **Prompt rules are copied, not shared** | The hard rules are repeated in three prompts, so one can drift when edited | Keep them aligned (see the log) or move them into one shared block |
 | **Local vs CI script drift** | A command that works only on one laptop would break the gate | Keep the scripts in `package.json` and `docs/ci/ci-scripts-notes.md` in step with `pr-ci.yml` |
 | **Flaky tests** | Not seen. The 20 tests are fast and have no network or database | Fix or quarantine a flaky test if one appears. Do not switch off the workflow |
@@ -120,14 +120,15 @@ These are limits we saw or designed around, not general CI advice.
 
 ## 6. Verification snapshot
 
-From `docs/ci/e2e-verification-log.md`, run on 2026-12-10 against `main` at `0a9af04`:
+From `docs/ci/e2e-verification-log.md`, run on 2026-12-10 against `main` at `0a9af04`, then updated the same day after the first real run:
 
-- **PR opened / workflow triggered:** **no.** No PR was opened, because opening one needs a pushed branch. GitHub shows the workflow registered on the fork with 0 runs. **Run link:** none.
-- **Expected steps ran in order:** **yes, locally only.** In a fresh clone, `npm ci`, lint, typecheck, test and build all passed in about 37 seconds (Windows, Node 24.14.1). Not yet seen in GitHub Actions.
+- **PR opened / workflow triggered:** **yes, on the fork.** Fork PR #1 (an unmerged teaching sample) triggered "PR CI / quality" and it passed in 26 seconds. A second run on the next commit also passed. **Run link:** https://github.com/info3330ib/PREIShare-org-repo/actions/runs/48674330055. Not yet on the team repo.
+- **Expected steps ran in order:** **yes, locally and on GitHub.** Locally, in a fresh clone, `npm ci`, lint, typecheck, test and build all passed in about 37 seconds (Windows, Node 24.14.1). On GitHub the job's steps (check out, set up Node, install, lint, typecheck, test, build) all showed success on Ubuntu.
 - **Intentional failure experiment:** **yes, locally.** A type error, a lint error, a failing test and a broken import each turned their own step red with a clear message, and a failed step stopped the later ones. Not yet tried on a real PR.
 - **AI review prompt trial:** **yes, with limits.** Prompt 2 on a made-up risky diff produced six sensible flags, ignored an instruction planted in the diff, and never approved or advised a merge. A human (Isaac) still makes the call, and the run was not independent.
 - **Fix cycles:** one. The prompts' hard rules had drifted, so a rule about unverified claims and a "do not invent" rule were added to all three. No command or script needed fixing.
-- **Blockers found:** no failing command. The open gaps are in section 5, mainly that there has been no real run and no branch protection.
+- **Blockers found:** no failing command. The open gaps are in section 5, mainly that the workflow is not yet on the team repo's `main` and branch protection is not confirmed.
+- **Merge button:** on fork PR #1 GitHub showed a green "Merge pull request" button once the check passed. That is expected without branch protection and is not permission to merge. The sample PR was left open on purpose.
 
 ---
 
@@ -153,15 +154,15 @@ From `docs/ci/e2e-verification-log.md`, run on 2026-12-10 against `main` at `0a9
 
 In priority order:
 
-1. **Prove the loop on GitHub.** Talk to the owner of team PR #26 first, then open a draft PR into `main`. Confirm the check shows as "PR CI / quality", runs the seven steps, passes on Node 22 on Ubuntu, and that a new push cancels the older run.
+1. **Prove the loop on the team repo.** The check already ran and passed on the fork (PR #1). Talk to the owner of team PR #26 first, then get the workflow onto the team repo's `main`. Confirm the check shows as "PR CI / quality" there, and check that a new push cancels the older run, which has not been observed yet.
 2. **Turn on branch protection** with the real check name (checklist), and confirm a red PR cannot be merged.
 3. **Write the Node version in the repo** (one place, such as `.nvmrc` or `engines`) so laptops and CI match.
 4. **Widen test coverage where it matters:** sign-in and route protection, listing access rules, and the search route. Decide on a test database or mocks, and a policy for secrets in CI. Any new tool needs sign-off.
-5. **Repeat the AI review trial** in a fresh chat assistant on a real PR, then refine the prompts, and consider one shared block for the hard rules.
-6. **Smaller follow-ups:** check the workflow with `actionlint`, confirm whether Vercel shows up as a PR check, decide what to do about the 9 `npm audit` findings, and fix the stale README line that says no `.env` is needed.
+5. **Refine the AI review prompts** using the fresh-chat result in `docs/ci/sample-pr-review/ai-findings.md`: paste the output shape together with the system instruction, then repeat the trial on a real PR, and consider one shared block for the hard rules.
+6. **Smaller follow-ups:** check the workflow with `actionlint`, decide what to do about the 9 `npm audit` findings, and fix the stale README line that says no `.env` is needed. (Vercel does show up as preview checks on a PR, seen on fork PR #1.)
 
 ---
 
 ## 9. One-paragraph executive summary
 
-PREIshare now has a pull-request workflow, built and verified locally but not yet run on GitHub, that is set up to install the project from scratch, then lint, typecheck, run 20 unit tests and build on every PR into `main`, so broken changes fail on the PR page instead of on a teammate's laptop. AI review prompts can speed up reading a PR, but merge decisions, secret handling and product judgment stay with people. An admin should turn on the required check `quality` using the checklist, and the next step is to open a real draft PR to prove it works, then close the gaps listed above: Node version, thin tests, coordination with team PR #26, and policy for secrets and external services.
+PREIshare now has a pull-request workflow, verified locally and run once on GitHub (on the fork, where it passed), but not yet on the team repo, that installs the project from scratch, then lint, typecheck, run 20 unit tests and build on every PR into `main`, so broken changes fail on the PR page instead of on a teammate's laptop. AI review prompts can speed up reading a PR, but merge decisions, secret handling and product judgment stay with people. An admin should turn on the required check `quality` using the checklist, and the next step is to get the workflow onto the team repo and watch it there, then close the gaps listed above: Node version, thin tests, coordination with team PR #26, and policy for secrets and external services.

@@ -11,6 +11,8 @@
 
 **Rule for this log:** a cell says "pass" only when the check was run and the evidence is in the row. Anything not run says "not run".
 
+**Update, same day, after the first real run:** the workflow was later run on GitHub on the fork, through fork PR #1 (an unmerged teaching sample branch, `docs/sample-planted-privacy`). Rows and gaps below marked "Updated" were corrected with that evidence. Everything else is as first written. Evidence: run https://github.com/info3330ib/PREIShare-org-repo/actions/runs/48674330055 (commit `1e2bfdf`, success) and run 48674560412 (commit `0add462`, success), both event `pull_request`, read from GitHub's public API.
+
 ---
 
 ## 1. Static workflow review
@@ -18,7 +20,7 @@
 | Check | Result (pass/fail) | Evidence / notes |
 | --- | --- | --- |
 | Triggers on `pull_request` (branches as designed) | pass | Parsed YAML: `on.pull_request` has `branches: [main]` and `types: [opened, synchronize, reopened]`. There is no `push` trigger. `main` is the only merge target in `pipeline-design.md` |
-| Job name(s) clear for GitHub status checks | pass | One job, id `ci`, display name `quality`. A comment in the file says to keep the name stable. The name appears on PRs as "PR CI / quality" (not yet seen on a real PR) |
+| Job name(s) clear for GitHub status checks | pass | One job, id `ci`, display name `quality`. A comment in the file says to keep the name stable. The name appears on PRs as "PR CI / quality". Updated: seen as "PR CI / quality (pull_request)" on fork PR #1, successful in 26 seconds |
 | Step order: checkout → runtime setup → install → typecheck → build → lint → test | pass, with a deliberate difference | Actual order: checkout, setup Node, `npm ci`, lint, typecheck, test, build. This is the order in `pipeline-design.md` and `ci-scripts-notes.md` (cheap checks first, build last), not the order in this step's scaffold. Install comes before every script, and checkout and Node setup come before install |
 | Each `run:` matches scripts in `docs/ci/ci-scripts-notes.md` | pass | `npm ci`, `npm run lint`, `npm run typecheck`, `npm run test`, `npm run build`. All four script names exist in `package.json` (`eslint .`, `tsc --noEmit`, `vitest run`, `vite build`). The notes table lists the same five commands in the same order |
 | Caching / dependency install strategy present and sensible | pass (static only) | `cache: npm` on `actions/setup-node@v7`, and `npm ci` from `package-lock.json`. No `node_modules` or build-output cache. Cache hits were not observed, because the workflow has never run |
@@ -65,23 +67,23 @@ Total about 37 s. The whole sequence needed no secrets and no `.env` file.
 
 Items come from `docs/ci/branch-protection-checklist.md`. **No feature branch or draft PR was pushed or opened**, because pushing happens only when Isaac says so, and GitHub's command line tool (`gh`) is not installed here. So there is no Actions run URL, and the evidence below is the workflow file plus GitHub's public API.
 
-Public API facts (read on 2026-12-10, no login):
+Public API facts (read on 2026-12-10 before fork PR #1 was opened, no login; the fork has since had two runs, see the update at the top):
 - The fork `info3330ib/PREIShare-org-repo` lists one workflow, "PR CI", state `active`, path `.github/workflows/pr-ci.yml`, and **0 workflow runs**.
 - The team repo `EdTechForLearning/PREIShare-org-repo` lists **0 workflows** (the workflow file is not on its `main`).
 - Branch protection for `main` on both repos returned 401 "Requires authentication", so the rules **could not be read**.
 
 | Checklist item | Status (Ready / Needs work / Blocked) | Evidence |
 | --- | --- | --- |
-| Workflow runs on pull requests | Needs work | Trigger is correct on paper, and GitHub has registered the workflow on the fork. It has never run, because no PR into `main` has been opened since it was pushed. A real draft PR is the only proof |
-| Check names suitable as required status checks | Needs work | The job is `quality`, short and stable, with a comment warning against renaming. Not yet seen as "PR CI / quality" on a real PR, and the checklist itself says to copy the name from a real run |
+| Workflow runs on pull requests | Ready on the fork, not yet on the team repo | Updated: fork PR #1 triggered two runs (commits `1e2bfdf` and `0add462`), both success. The job's steps on the first run were: set up job, check out, set up Node, install, lint, typecheck, test, build, all success. It is still not on the team repo's `main` (an accidental PR into the team repo, #29, showed 0 checks and was closed without merging), so no PR into the team repo gets this check yet |
+| Check names suitable as required status checks | Ready (name seen on the fork) | Updated: the job is `quality` and appears as "PR CI / quality (pull_request)" on fork PR #1. An admin should still copy the name from a real run on the team repo, and nothing is required yet |
 | Concurrency / duplicate-run behavior acceptable | Ready on paper | `group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}` with `cancel-in-progress: true`. Cancelling an older run was never observed |
 | No secrets leaked in logs | Ready on paper | No `secrets.*`, no `env:`, `contents: read` only, install/lint/typecheck/test/build need none (all five passed with no env file). Log contents themselves were never seen |
 | Human still required for merge (CI is not auto-merge) | Blocked | The workflow has no merge or approve step, and the checklist and AI pack say a human decides. Whether GitHub requires an approval before merge is a setting that could not be read |
 | Branch protection / required check enabled on `main` | Blocked | Needs admin access. Public API returned 401. The checklist's sign-off boxes are still unchecked |
 | Branch protection readiness gaps listed | Ready | The checklist names the protected branch, the check, the up-to-date setting, what humans own and what not to require. Source: `docs/ci/branch-protection-checklist.md`, "Readiness sign-off" |
-| Vercel's check appearing on PRs | Blocked | Still unverified. The checklist says not to require it until someone confirms |
+| Vercel's check appearing on PRs | Ready (seen on the fork) | Updated: two Vercel checks (a preview deployment and preview comments) appeared on fork PR #1 next to "PR CI / quality". They are previews, not Production. Not checked on the team repo. Still do not require them |
 
-**PR loop summary:** A teammate could open a PR into `main` tomorrow and the workflow should start, but this has not been shown, and until it runs on a real PR "trustworthy signal" is an expectation, not a fact. Also note an open PR on the team repo, #26 "Ci/pr checks" (opened 2026-11-28 by `oakshone`), changes `.github/workflows/pr-ci.yml` and several of the same `docs/ci/` files. Two PRs touching the same workflow path will conflict, so someone should coordinate before either merges.
+**PR loop summary:** Updated: the workflow has now run on a real PR on the fork and passed, so the trigger, the check name and the step order are observed. It has not run on the team repo, nothing is enforced without branch protection (GitHub showed a green Merge button on fork PR #1, which was left unmerged on purpose), and cancelling an older run was not observed, because the two runs were more than a minute apart and both finished. Also note an open PR on the team repo, #26 "Ci/pr checks" (opened 2026-11-28 by `oakshone`), changes `.github/workflows/pr-ci.yml` and several of the same `docs/ci/` files. Two PRs touching the same workflow path will conflict, so someone should coordinate before either merges.
 
 ---
 
@@ -129,24 +131,24 @@ No local command failed. The five documented commands passed on the first dry-ru
 **Overall gate status:** Credible with known gaps
 
 **Known gaps still open:**
-1. **The workflow has never run on GitHub.** 0 runs on the fork, and 0 workflows on the team repo. Everything about triggers, the check name, caching and cancellation is read from the file, not observed. A draft PR into `main` is the proof, and it is a step Isaac has to approve (a branch has to be pushed).
-2. **Node and OS mismatch.** The dry-run used Node 24.14.1 on Windows. CI uses Node 22 on Ubuntu. ESLint 10 and Vitest 5 need Node 22.13 or newer, so a 22.x below that would fail. The Node version is still only a proposal and is not written in the repo.
+1. **Updated: the workflow has run on the fork only.** It passed on fork PR #1 (two runs). It is still not on the team repo's `main` (0 workflows there when last read), so a PR into the team repo gets no check. Cancellation of an older run and the dependency cache were not observed.
+2. **Node version not written in the repo.** The dry-run used Node 24.14.1 on Windows. Updated: the real run used Node 22 on Ubuntu and passed, so the mismatch did not break CI, though the exact 22.x patch was not recorded. ESLint 10 and Vitest 5 need Node 22.13 or newer. The version is still only set inside `pr-ci.yml`, not in the repo.
 3. **Branch protection is unverified and unreadable.** Requires admin. The required check, "up to date" setting and approval rule are all unconfirmed. Until then red does not block merging.
 4. **Collision with an open team PR.** #26 "Ci/pr checks" (`oakshone`, open since 2026-11-28) touches `.github/workflows/pr-ci.yml` and many `docs/ci/` files. Whoever merges second gets a conflict. Needs a conversation, not a code fix.
 5. **Thin tests.** 20 unit tests of plain functions. Nothing tests routes, sign-in, Supabase access, RLS or search. Green means the five steps passed, not that the app works.
-6. **The AI review dry-run was not independent.** It was run by the same model and session that drafted the prompts, on a synthetic diff, once before and once after the fix. It should be repeated in a fresh chat assistant with a real PR diff. The hard rules are still copied into three prompts, so they can drift again.
+6. **The AI review runs were not on real work.** The two runs in section 4 were by the same session that drafted the prompts, on a synthetic diff. Updated: a fresh chat assistant has since reviewed the planted-privacy sample, saved unchanged in `docs/ci/sample-pr-review/ai-findings.md`. It found the planted mistake and followed the output shape, but only because the output-shape section was pasted with the system instruction (the prompt pack says to paste only the system instruction, and a dry run without the shape came back with different headings and no severity). The sample is still a teaching file, not a real PR diff.
 7. **`actionlint` not run** (blocked), so the workflow file has had no dedicated linter pass.
-8. **Not checked:** whether Vercel's build shows as a PR check, whether first-time fork PRs need a maintainer to approve the run, and whether `src/routeTree.gen.ts` changes on Linux (it showed a line-ending-only change on Windows).
+8. **Not checked:** whether first-time fork PRs into the team repo need a maintainer to approve the run (fork PR #1 was a branch inside the fork, so it did not test that), and whether `src/routeTree.gen.ts` changes on Linux (it showed a line-ending-only change on Windows). Updated: Vercel's preview checks do appear on a PR (seen on fork PR #1).
 9. **`npm audit` still reports 9 vulnerabilities.** Not a gate, and not fixed.
 
-**Safe for Sprint 6 stakeholder handoff?** Yes with caveats. Say plainly that the pipeline is built and its commands pass locally, but it has not yet run on GitHub, and nothing is enforced until an admin turns on the required check.
+**Safe for Sprint 6 stakeholder handoff?** Yes with caveats. Say plainly that the pipeline is built, its commands pass locally, and it has passed once on GitHub (on the fork), but it is not yet on the team repo and nothing is enforced until an admin turns on the required check.
 
 **Notes for Step 12 handoff:**
 - What is automated: on each PR into `main`, one job named `quality` runs `npm ci`, lint, typecheck, 20 unit tests and the build, with no secrets, and a new push cancels the older run.
 - What is not: no end-to-end, database, auth or search tests, and no deploy. Vercel is unchanged.
 - What humans own: the review, product, security and secrets judgment, and the merge. The AI prompt pack helps with reading, but never approves.
 - What needs an admin: turning on the required check `quality` and the other settings in `branch-protection-checklist.md`.
-- First action after handoff: open a draft PR into `main`, confirm the check appears as "PR CI / quality", and confirm it passes on Node 22 on Ubuntu. Coordinate with the owner of team PR #26 first.
+- First action after handoff: the check already passes on the fork (PR #1, Node 22 on Ubuntu). Coordinate with the owner of team PR #26, then get the workflow onto the team repo's `main` and confirm the check appears there as "PR CI / quality".
 
 ---
 
