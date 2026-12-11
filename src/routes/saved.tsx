@@ -1,4 +1,4 @@
-import { Link, createFileRoute, redirect } from '@tanstack/react-router'
+import { Link, createFileRoute, redirect, useRouter } from '@tanstack/react-router'
 import { SavePropertyButton } from '../components/listings/SavePropertyButton'
 import { MoreLikeThis } from '../components/saved/MoreLikeThis'
 import { getUser } from '../lib/auth/session'
@@ -66,6 +66,9 @@ function PageTop() {
 
 function SavedPage() {
   const { saved } = Route.useLoaderData()
+  const router = useRouter()
+  // After a remove, run the loader again so the row leaves the page without a reload.
+  const refreshList = () => void router.invalidate()
 
   return (
     <main className="mx-auto grid max-w-2xl gap-4 px-4 py-8">
@@ -92,7 +95,11 @@ function SavedPage() {
                   {[item.listing.city, item.listing.region].filter(Boolean).join(', ')}
                 </p>
               </div>
-              <SavePropertyButton propertyId={item.property_id} initiallySaved />
+              <SavePropertyButton
+                propertyId={item.property_id}
+                initiallySaved
+                onRemoved={refreshList}
+              />
               <MoreLikeThis saved={item} />
             </li>
           ))}

@@ -16,11 +16,13 @@ import { removeSavedProperty, saveProperty } from '../../server/saved-properties
 type SavePropertyButtonProps = {
   propertyId: string
   initiallySaved: boolean
+  /** Called after the server confirms a remove, so a list that shows this property can refresh. */
+  onRemoved?: () => void
 }
 
 const FAILURE_MESSAGE = 'We could not update your shortlist. Nothing was changed. Please try again.'
 
-export function SavePropertyButton({ propertyId, initiallySaved }: SavePropertyButtonProps) {
+export function SavePropertyButton({ propertyId, initiallySaved, onRemoved }: SavePropertyButtonProps) {
   const [saved, setSaved] = useState(initiallySaved)
   const [pending, setPending] = useState(false)
   const [errorMessage, setErrorMessage] = useState('')
@@ -34,7 +36,9 @@ export function SavePropertyButton({ propertyId, initiallySaved }: SavePropertyB
         ? await removeSavedProperty({ data: { propertyId } })
         : await saveProperty({ data: { propertyId } })
       if (result.ok) {
+        const wasSaved = saved
         setSaved(!saved)
+        if (wasSaved) onRemoved?.()
       } else {
         setErrorMessage(FAILURE_MESSAGE)
       }
