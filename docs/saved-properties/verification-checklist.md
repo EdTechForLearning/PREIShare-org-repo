@@ -55,7 +55,7 @@ Both places use the one shared control, `src/components/listings/SavePropertyBut
 - On `/saved`: the button starts as saved, and Remove works.
 - A failed save or remove leaves the label unchanged and shows the plain message.
 
-Known gap to confirm by eye, not hide: the card and search results currently start every button as "Save" even for a property already saved. Clicking it still works. On `/saved`, removing a property should make its row disappear without a reload; confirm that in a browser.
+Known gap to confirm by eye, not hide: the card and search results currently start every button as "Save" even for a property already saved. Clicking it still works. On `/saved`, removing a property makes its row disappear without a reload (confirmed in a browser, one account, 2026-12-10).
 
 ## 5. More Like This
 
