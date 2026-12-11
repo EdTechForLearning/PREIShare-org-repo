@@ -2,7 +2,7 @@
 
 **Date:** 2026-12-08
 **Written for:** maintainers of the team repo (`EdTechForLearning/PREIShare-org-repo`) who have admin rights on GitHub.
-**Status:** a handoff only. **Branch protection has not been enabled or checked by the author.** The author works from a fork and may not have admin rights on the team repo, and GitHub's branch rules for it could not be read (see `pr-pain-and-goals.md`, Pain 7). Everything below is a request for a maintainer to do and confirm.
+**Status:** a handoff only. **Branch protection has not been enabled or checked by the author.** The author works from a fork and may not have admin rights on the team repo, and GitHub's branch rules for it could not be read (see `pr-pain-and-goals.md`, Pain 7). Everything below is a request for a maintainer to do and confirm. **Update 2026-12-10:** a rule was saved on the author's fork only, not on the team repo. The "Enforcement record" at the bottom of this file says exactly what saved.
 
 ## Purpose
 
@@ -85,3 +85,40 @@ Green means only that the five steps passed. It does not mean the change is righ
 ## Notes for the Sprint 6 handoff
 
 Once the check is required, a red check blocks merging until a new commit turns it green. A green check means the automated gates passed. Product review, security review and the decision to merge stay with people.
+
+## Enforcement record
+
+This section was added after the existing checklist. The sections above stay in this file. They describe the rules we intended. This section records what GitHub actually saved. Branch protection is a GitHub website setting, not code. Writing this file does not turn a rule on. A rule that did not save is not enforced. Do not describe it as on.
+
+- Date: 2026-12-10
+- GitHub user who tried: info3330ib
+- Repository protected: `info3330ib/PREIShare-org-repo`, the author's own fork. The team repository `EdTechForLearning/PREIShare-org-repo` was **not attempted**. It has no workflow on its `main` yet, and the author is not known to have admin rights there.
+- Repository visibility seen on the repo page: public (GitHub's public API also says public)
+- Could open Settings and change rules: yes, I am an admin of this fork
+- Screen used: classic branch protection (Settings, Branches, Add branch protection rule)
+- Branch name pattern: `main`
+- Paid upgrade: No paid GitHub upgrade was purchased. No price, trial or disabled control was shown.
+
+### Intended rules versus what saved
+
+Approver and merger names are copied from `docs/ci/pr-approval-roles.md`: the human reviewer is Isaac B and the maintainer is Isaac B. That file gives no approval count, so the count of 1 is a default, because this gate needs at least one human approval. The AI assistant is not an approver.
+
+- Require a pull request before merging. Wanted: yes. Result: **saved**. What I saw after refresh: the box is ticked and the rule is still listed after reloading the page.
+- Human approvals before merge. Count: 1 (defaulted, see above). Approver role: human reviewer, Isaac B. Result: **saved**. What I saw after refresh: required approvals reads 1. GitHub's public API does not show this setting, so it rests on what I read on the Settings page. The AI assistant is not an approver.
+- Required status check from the existing workflow `.github/workflows/pr-ci.yml`. Exact check name selected: `quality`. No new workflow was added. Result: **saved**. What I saw after refresh: `quality` is listed as required. GitHub's public API agrees: `main` is `protected: true`, with the required check `quality` from GitHub Actions.
+- Require branches to be up to date before merging. This was only recommended in the checklist above. Result: **not attempted**. What I saw: the box is not ticked.
+- Who may merge, from `docs/ci/pr-approval-roles.md`: Isaac B as maintainer. Did GitHub limit merge to those people? **No, not shown.** The page did not show a control for who may merge or push, so this limit is not enforced by GitHub.
+
+### Gaps
+
+- **Admins are not held to the rule.** GitHub's public API reports the required check at enforcement level `non_admins`, and "Do not allow bypassing the above settings" is off, as the checklist above advises. As owner of the fork, the author can merge a pull request or push to `main` even when the check is red or no approval exists. The rule stops other people. It does not stop the author.
+- **The approval gate cannot be met by the author alone.** GitHub does not count an author's own approval (see "One person in three roles" in `docs/ci/pr-approval-roles.md`), and no second human is named. Until one is, a normal merge of the author's own pull request needs the admin bypass.
+- **No second-human rule for privacy, sign-in or money.** The roles file asks for a second human on those changes. GitHub cannot enforce that by topic, and no second person is named. It stays a human rule.
+- **Up to date before merging is off.** A green run could be out of date against `main`.
+- **No limit on who may merge or push was shown.**
+- **The team repository is unprotected by this work.** The rule exists only on the fork.
+- **Not checked:** whether GitHub holds first-time contributors' workflow runs for approval, and whether the rule behaves as written when someone other than the author opens a pull request.
+
+### What humans still do
+
+People still follow `docs/ci/human-judgment-checklist.md` and `docs/ci/ai-review-orchestration.md` before merge, including where GitHub did not enforce a rule. A green `quality` check is evidence, not permission, and GitHub cannot see the privacy decision. The sample review in `docs/ci/sample-pr-review/critique-and-prompt-revision.md` is advice only and is not a required status check. `docs/ci/ai-review-overlay-brief.md` already says the AI does not approve, and that still holds. The AI assistant does not approve or merge. The existing `pr-ci` workflow, job `quality`, is the only automated check this record tried to require.
