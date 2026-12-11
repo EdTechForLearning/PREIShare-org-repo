@@ -116,3 +116,10 @@ create policy "saved_properties_delete_own"
 revoke all on table public.saved_properties from public, anon;
 grant select, insert, update, delete
   on table public.saved_properties to authenticated;
+
+-- Supabase's default privileges also give every new table TRUNCATE, REFERENCES and
+-- TRIGGER for authenticated, and a grant does not remove them. Row Level Security does
+-- not apply to TRUNCATE, so take those three back. authenticated keeps only the four
+-- privileges above.
+revoke truncate, references, trigger
+  on table public.saved_properties from authenticated;

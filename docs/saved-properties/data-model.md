@@ -44,7 +44,7 @@ The SQL was read line by line before any apply. Checks, against the file as comm
 - Only `public.saved_properties` is created. No `create table` or `alter table` for `property_listings`, no `create extension`, no `embedding` column, no `match_properties`: confirmed by searching the file.
 - All four policies mention `auth.uid()`. There is no `using (true)`.
 - Insert and update both have `with check` on `user_id`, so another person's `user_id` cannot be inserted or moved onto.
-- `anon` is revoked and has no policy. `authenticated` has select, insert, update and delete.
+- `anon` is revoked and has no policy. `authenticated` is granted select, insert, update and delete. **Correction after applying:** the grants query showed `authenticated` also held TRUNCATE, REFERENCES and TRIGGER, which Supabase's default privileges add to every new table and a grant does not remove. The first version of this review missed that. The migration now ends with a revoke of those three, so `authenticated` keeps only the four it needs.
 - No keys, tokens, URLs with keys, or passwords are in the file or in this doc.
 - Not checked: the SQL has not been run against a database or parsed by one, so a syntax error is not ruled out.
 - Reviewer for the checks above: the coding agent that wrote the files. **Human review by Isaac B: not done yet.** Do not treat this section as a human sign-off.
