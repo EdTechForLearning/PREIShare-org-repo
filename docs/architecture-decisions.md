@@ -94,7 +94,7 @@ component plan originally said. They briefly lived in `src/components/layout/` a
 **Context.** The brief requires the page title to match the nav label, and the current
 page to be highlighted. Two hand-kept lists would drift.
 
-**Decision.** `src/components/dashboard/navConfig.ts` is the only place that lists the four
+**Decision.** `src/components/layout/navConfig.ts` is the only place that lists the four
 nav items (`label`, `path`, `title`, `exact`). `NavItems` renders links from it and `Header`
 looks up the title from it. `DashboardPath` is a union type, so a mistyped path fails
 `npm run typecheck`. Home is `exact: true`, because every dashboard path starts with
