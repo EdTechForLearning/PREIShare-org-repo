@@ -48,7 +48,7 @@ starter pages their own header and footer. No other routes exist.
 | `MobileNav` | `src/components/dashboard/MobileNav.tsx` | Phone-width navigation behind an "Open menu" / "Close menu" button |
 | `NavItems` | `src/components/dashboard/NavItems.tsx` | Renders the four links and the current-page highlight |
 | `Header` | `src/components/dashboard/Header.tsx` | Shows the page title (the page's only `<h1>`) |
-| `navConfig` | `src/components/dashboard/navConfig.ts` | The only list of nav labels and paths |
+| `navConfig` | `src/components/layout/navConfig.ts` | The only list of nav labels and paths |
 | `MetricCard` | `src/components/dashboard/MetricCard.tsx` | One headline number, with a "Mock data" label |
 | `PortfolioSummary` | `src/components/dashboard/PortfolioSummary.tsx` | Holdings count by property type |
 | `RecentActivity` | `src/components/dashboard/RecentActivity.tsx` | List of 5 mock events |

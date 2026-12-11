@@ -156,7 +156,7 @@ Rules for anyone changing these:
 | Sidebar | `src/components/dashboard/Sidebar.tsx` |
 | MobileNav | `src/components/dashboard/MobileNav.tsx` |
 | NavItems | `src/components/dashboard/NavItems.tsx` |
-| navConfig | `src/components/dashboard/navConfig.ts` |
+| navConfig | `src/components/layout/navConfig.ts` |
 | MetricCard | `src/components/dashboard/MetricCard.tsx` |
 | PortfolioSummary | `src/components/dashboard/PortfolioSummary.tsx` |
 | RecentActivity | `src/components/dashboard/RecentActivity.tsx` |

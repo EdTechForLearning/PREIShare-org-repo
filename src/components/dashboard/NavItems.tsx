@@ -1,5 +1,5 @@
 import { Link, useRouterState } from '@tanstack/react-router'
-import { dashboardNavItems, isNavItemActive } from './navConfig'
+import { dashboardNavItems, isNavItemActive } from '../layout/navConfig'
 
 const baseLink = 'block rounded-md px-3 py-2 text-sm no-underline'
 const inactiveLink = `${baseLink} text-[var(--sea-ink-soft)]`

@@ -11,6 +11,7 @@
 export type DashboardPath =
   | '/dashboard'
   | '/dashboard/listings'
+  | '/saved'
 
 export type NavItemConfig = {
   readonly label: string
@@ -27,6 +28,7 @@ export type NavItemConfig = {
 export const dashboardNavItems: readonly NavItemConfig[] = [
   { label: 'Home', path: '/dashboard', title: 'Home', exact: true },
   { label: 'Listings', path: '/dashboard/listings', title: 'Listings', exact: false },
+  { label: 'Saved', path: '/saved', title: 'Saved', exact: false },
 ]
 
 /** Strips one trailing slash so `/dashboard/` and `/dashboard` compare equal. */

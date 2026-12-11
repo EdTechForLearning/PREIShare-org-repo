@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { useNavigate, useRouteContext, useRouterState } from '@tanstack/react-router'
 import { signOut } from '../../lib/auth/session'
-import { getPageTitle } from './navConfig'
+import { getPageTitle } from '../layout/navConfig'
 
 /**
  * Top bar: PREIshare name, the current page title (looked up from navConfig

@@ -84,6 +84,30 @@ export type Database = {
         }
         Relationships: []
       }
+      // supabase/migrations/20260415000000_saved_properties.sql
+      // Contract: docs/saved-properties/data-model.md. One row = one saved listing
+      // for one signed-in investor. user_id defaults to auth.uid() in the database.
+      saved_properties: {
+        Row: {
+          id: string
+          user_id: string
+          property_id: string
+          created_at: string
+        }
+        Insert: {
+          id?: string
+          user_id?: string
+          property_id: string
+          created_at?: string
+        }
+        Update: {
+          id?: string
+          user_id?: string
+          property_id?: string
+          created_at?: string
+        }
+        Relationships: []
+      }
     }
     Views: { [_ in never]: never }
     Functions: {

@@ -12,6 +12,7 @@ import { Route as rootRouteImport } from './routes/__root'
 import { Route as SiteRouteImport } from './routes/_site'
 import { Route as DashboardRouteImport } from './routes/dashboard'
 import { Route as LoginRouteImport } from './routes/login'
+import { Route as SavedRouteImport } from './routes/saved'
 import { Route as SearchRouteImport } from './routes/search'
 import { Route as SiteIndexRouteImport } from './routes/_site/index'
 import { Route as SiteAboutRouteImport } from './routes/_site/about'
@@ -36,6 +37,11 @@ const DashboardRoute = DashboardRouteImport.update({
 const LoginRoute = LoginRouteImport.update({
   id: '/login',
   path: '/login',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const SavedRoute = SavedRouteImport.update({
+  id: '/saved',
+  path: '/saved',
   getParentRoute: () => rootRouteImport,
 } as any)
 const SearchRoute = SearchRouteImport.update({
@@ -99,6 +105,7 @@ export interface FileRoutesByFullPath {
   '/': typeof SiteIndexRoute
   '/dashboard': typeof DashboardRouteWithChildren
   '/login': typeof LoginRoute
+  '/saved': typeof SavedRoute
   '/search': typeof SearchRoute
   '/about': typeof SiteAboutRoute
   '/auth/signup': typeof AuthSignupRoute
@@ -112,6 +119,7 @@ export interface FileRoutesByFullPath {
 }
 export interface FileRoutesByTo {
   '/login': typeof LoginRoute
+  '/saved': typeof SavedRoute
   '/search': typeof SearchRoute
   '/about': typeof SiteAboutRoute
   '/auth/signup': typeof AuthSignupRoute
@@ -128,6 +136,7 @@ export interface FileRoutesById {
   '/_site': typeof SiteRouteWithChildren
   '/dashboard': typeof DashboardRouteWithChildren
   '/login': typeof LoginRoute
+  '/saved': typeof SavedRoute
   '/search': typeof SearchRoute
   '/_site/about': typeof SiteAboutRoute
   '/auth/signup': typeof AuthSignupRoute
@@ -146,6 +155,7 @@ export interface FileRouteTypes {
     | '/'
     | '/dashboard'
     | '/login'
+    | '/saved'
     | '/search'
     | '/about'
     | '/auth/signup'
@@ -159,6 +169,7 @@ export interface FileRouteTypes {
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/login'
+    | '/saved'
     | '/search'
     | '/about'
     | '/auth/signup'
@@ -174,6 +185,7 @@ export interface FileRouteTypes {
     | '/_site'
     | '/dashboard'
     | '/login'
+    | '/saved'
     | '/search'
     | '/_site/about'
     | '/auth/signup'
@@ -191,6 +203,7 @@ export interface RootRouteChildren {
   SiteRoute: typeof SiteRouteWithChildren
   DashboardRoute: typeof DashboardRouteWithChildren
   LoginRoute: typeof LoginRoute
+  SavedRoute: typeof SavedRoute
   SearchRoute: typeof SearchRoute
   AuthSignupRoute: typeof AuthSignupRoute
   ApiPropertiesSearchRoute: typeof ApiPropertiesSearchRoute
@@ -217,6 +230,13 @@ declare module '@tanstack/react-router' {
       path: '/login'
       fullPath: '/login'
       preLoaderRoute: typeof LoginRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/saved': {
+      id: '/saved'
+      path: '/saved'
+      fullPath: '/saved'
+      preLoaderRoute: typeof SavedRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/search': {
@@ -346,6 +366,7 @@ const rootRouteChildren: RootRouteChildren = {
   SiteRoute: SiteRouteWithChildren,
   DashboardRoute: DashboardRouteWithChildren,
   LoginRoute: LoginRoute,
+  SavedRoute: SavedRoute,
   SearchRoute: SearchRoute,
   AuthSignupRoute: AuthSignupRoute,
   ApiPropertiesSearchRoute: ApiPropertiesSearchRoute,

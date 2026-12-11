@@ -1,8 +1,8 @@
 import { Link, createFileRoute, redirect, useNavigate } from '@tanstack/react-router'
 import { useEffect, useId, useRef, useState } from 'react'
 import type { FormEvent } from 'react'
+import { SearchResults } from '../components/search/SearchResults'
 import { getUser } from '../lib/auth/session'
-import { PROPERTY_TYPE_LABELS } from '../lib/labels'
 // Type only: erased at build time, so no server code reaches the browser.
 import type { PropertyMatch } from '../lib/property-search'
 
@@ -27,14 +27,8 @@ export const Route = createFileRoute('/search')({
 
 type Status = 'idle' | 'loading' | 'error' | 'done'
 
-const SNIPPET_LENGTH = 160
 const inputClass =
   'mt-1 block w-full rounded-lg border border-[var(--line)] bg-[var(--surface-strong)] px-3 py-2 text-[var(--sea-ink)]'
-
-function snippet(text: string | null): string {
-  if (!text) return 'No description.'
-  return text.length > SNIPPET_LENGTH ? `${text.slice(0, SNIPPET_LENGTH).trimEnd()}…` : text
-}
 
 function SearchPage() {
   const navigate = useNavigate()
@@ -168,28 +162,7 @@ function SearchPage() {
               {results.length} result{results.length === 1 ? '' : 's'} for “{searchedFor}”, best
               match first. The score comes from the server: higher means a closer match.
             </p>
-            <ol className="m-0 grid list-none gap-3 p-0">
-              {results.map((match) => (
-                <li
-                  key={match.id}
-                  className="rounded-xl border border-[var(--line)] bg-[color:var(--dash-card-bg)] p-4"
-                >
-                  <h2 className="m-0 text-base font-bold text-[var(--sea-ink)]">{match.title}</h2>
-                  <p className="m-0 mt-1 text-xs text-[var(--sea-ink-soft)]">
-                    {[
-                      PROPERTY_TYPE_LABELS[match.property_type],
-                      [match.city, match.region].filter(Boolean).join(', '),
-                    ]
-                      .filter(Boolean)
-                      .join(' · ')}
-                  </p>
-                  <p className="m-0 mt-2 text-sm text-[var(--sea-ink)]">{snippet(match.summary)}</p>
-                  <p className="m-0 mt-2 text-sm font-semibold text-[var(--sea-ink)]">
-                    Similarity score: {match.similarity.toFixed(3)}
-                  </p>
-                </li>
-              ))}
-            </ol>
+            <SearchResults results={results} />
           </>
         ) : null}
       </div>
