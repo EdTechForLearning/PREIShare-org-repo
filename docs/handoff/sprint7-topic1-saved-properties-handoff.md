@@ -4,6 +4,8 @@ Who this is for: the sponsor (plain language) and topic 2 (the person who will o
 
 Written 2026-12-10, from the four notes listed at the bottom. Nothing here says the feature is live.
 
+Update 2026-12-10, after the merge: the feature was merged in PR #2 (merge commit b2133b0) and is now on Production. See `docs/saved-properties/merge-record.md` and `docs/saved-properties/production-deploy-check.md`. The text below describes the state before the merge.
+
 ## Sponsor story
 
 A signed-in investor can keep a private shortlist of properties they chose to save. They can save a property from a listing card or a search result, remove it again, open a Saved page that shows only their own list, and see a short "More like this" list of similar properties under each saved one. Other investors must not see or change that list. Hiding a button in the browser is not what protects it. The database itself refuses.
