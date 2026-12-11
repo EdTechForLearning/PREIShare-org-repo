@@ -16,21 +16,25 @@ Hiding a Save button in the browser is not enough. The database must refuse othe
 
 ## What the investor needs
 
-- Save a property that already exists in the listings table named in the inspection log.
+- Save a listing they can already read from the listings table named in the inspection log (today, their own).
 - Remove a property from their own shortlist.
 - Open a /saved page that requires sign-in.
 - From a saved property, see More like this by reusing the existing `match_properties` similarity search. Do not add a new embedding column or a new match function.
 
-## Open question that must be answered before building
+## Decision: build on the existing owner-only rules
 
-The listings table `property_listings` is owner-only by design. Its row rules let a signed-in account read only rows where `owner_id` is that account's own id (`supabase/migrations/20250321000000_sponsors_properties_rls.sql`). `docs/data-model/rls-policy-review.md` records this as "Other sponsors cannot read published listings: by design", and says that letting investors or other sponsors read published listings would be a new, deliberate policy and a requirements change.
+The listings table `property_listings` is owner-only by design. Its row rules let a signed-in account read only rows where `owner_id` is that account's own id (`supabase/migrations/20250321000000_sponsors_properties_rls.sql`). `docs/data-model/rls-policy-review.md` records this as "Other sponsors cannot read published listings: by design", and says that letting investors or other sponsors read published listings would be a new, deliberate policy and a requirements change. `match_properties` runs with the caller's rights (`security invoker`), so More like this also returns only the caller's own listings today.
 
-Two things follow, and this brief does not decide them:
+Decision for this topic: build the shortlist on those rules and do not widen who can read listings.
 
-- An investor can only save a listing they could already read, which today means their own. If the shortlist is meant to hold other people's listings, someone must decide on a new read policy first. That is a security-sensitive change and needs a human decision.
-- `match_properties` runs with the caller's rights (`security invoker`), so More like this also returns only the caller's own listings today.
+- An investor can save only a listing they can already read, which today means their own.
+- `saved_properties` gets its own owner-only row rules. Its insert rule also checks that the listing being saved is one the caller can read, so a saved row cannot point at someone else's listing.
+- More like this keeps returning only the caller's own listings.
+- No change to `property_listings`, its row rules, or `match_properties`.
 
-Until that is decided, plan the shortlist so it works with the existing row rules and does not widen who can read listings.
+Why: letting other accounts read listings is a security and privacy change that needs its own human decision and a second named reviewer, and it should not ride along inside a feature that merges to Production in topic 2.
+
+Left for later, not built here: letting investors save and search other sponsors' published listings. If sponsors expect that, the read-policy decision comes first, as separate work.
 
 ## Do not recreate
 
@@ -66,7 +70,7 @@ Every path below is a file I opened on disk on this branch.
 - A later `saved_properties` table, keyed to the signed-in user id, with its own row rules so each investor sees only their own rows. Every new table in `public` needs its own `revoke` and policies, because Supabase's default grants apply to every new table (`docs/data-model/rls-policy-review.md`).
 - Save and remove controls on existing property cards and search results.
 - A /saved route that requires sign-in, using the same `beforeLoad` pattern as `src/routes/search.tsx`.
-- More like this that calls the existing similarity helper, within whatever the open question above decides.
+- More like this that calls the existing similarity helper, limited to the same listings the caller can already read.
 
 ## Out of scope for topic 1
 
@@ -74,7 +78,7 @@ Every path below is a file I opened on disk on this branch.
 - A new Vercel project.
 - New secrets in git.
 - Rewriting listings, embeddings, or pr-ci.yml.
-- Widening who can read `property_listings` unless a human decides it first.
+- Widening who can read `property_listings`. That needs its own human decision and a second reviewer.
 
 ## Check before commit
 
