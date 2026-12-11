@@ -1,28 +1,48 @@
+import { createServerFn } from '@tanstack/react-start'
 import { useEffect, useState } from 'react'
-// Type only: erased at build time, so no server code reaches the browser.
+import { getUser } from '../../lib/auth/session'
+import { searchPropertiesByText } from '../../lib/property-search'
 import type { PropertyMatch } from '../../lib/property-search'
-import type { SavedProperty } from '../../types'
+import { createServerSupabaseClient } from '../../lib/supabase.server'
+import type { SavedProperty } from '../../types/saved-property'
 
 /**
  * "More like this" for one saved property.
  *
- * It reuses the existing similarity search and adds none of its own: it posts the saved
- * listing's text to /api/properties/search, the same route src/routes/search.tsx uses.
- * That route calls searchPropertiesByText (src/lib/property-search.ts), which embeds the
- * text and calls the match_properties database function as the signed-in user. This file
- * has no SQL, no embedding code and no key, and it never reads the saved_properties table.
+ * It reuses the existing similarity helper and adds none of its own. The helper,
+ * searchPropertiesByText in src/lib/property-search.ts, embeds text and calls the
+ * match_properties database function. It is server-only, so a browser component cannot
+ * import it directly. findSimilar below is the thin server-call wrapper: it only checks
+ * who is signed in and forwards the text to that helper. This file has no SQL, no
+ * embedding code and no key, and it never reads the saved_properties table.
  *
- * Because the search runs as the signed-in user, Row Level Security limits the matches to
- * that investor's own readable listings. The saved property itself usually comes back as
- * the best match, so it is dropped here before the list is capped.
+ * The search runs with the signed-in user's own client, so Row Level Security limits the
+ * matches to that investor's readable listings. The saved property itself usually comes
+ * back as the best match, so it is dropped before the list is capped.
  */
 type MoreLikeThisProps = {
   saved: SavedProperty
 }
 
 const MAX_SIMILAR = 3
-// The search route accepts at most 1000 characters of text.
+// The helper accepts at most 1000 characters of text.
 const MAX_QUERY_LENGTH = 900
+
+type SimilarResult = { ok: true; matches: PropertyMatch[] } | { ok: false }
+
+const findSimilar = createServerFn({ method: 'POST' })
+  .inputValidator((data: unknown) => data)
+  .handler(async ({ data }): Promise<SimilarResult> => {
+    const body = typeof data === 'object' && data !== null ? (data as Record<string, unknown>) : {}
+    const query = typeof body.query === 'string' ? body.query : ''
+    if (query.trim() === '' || query.length > MAX_QUERY_LENGTH + 100) return { ok: false }
+
+    const user = await getUser()
+    if (!user) return { ok: false }
+
+    const result = await searchPropertiesByText(createServerSupabaseClient(), query)
+    return result.ok ? { ok: true, matches: result.matches } : { ok: false }
+  })
 
 type Status = 'loading' | 'ready' | 'error'
 
@@ -41,37 +61,34 @@ export function MoreLikeThis({ saved }: MoreLikeThisProps) {
   const [status, setStatus] = useState<Status>('loading')
 
   useEffect(() => {
-    const controller = new AbortController()
+    // A newer property or an unmount marks this run stale, so a slow old answer
+    // can never replace the answer for the property shown now.
+    let stale = false
     setStatus('loading')
 
     async function loadSimilar() {
       try {
-        const response = await fetch('/api/properties/search', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ query: queryText }),
-          signal: controller.signal,
-        })
-        const data = (await response.json().catch(() => null)) as {
-          results?: PropertyMatch[]
-        } | null
-        if (!response.ok || !data || !Array.isArray(data.results)) {
+        const result = await findSimilar({ data: { query: queryText } })
+        if (stale) return
+        if (!result.ok) {
           setItems([])
           setStatus('error')
           return
         }
-        // Keep the server's order. Drop the saved property itself, then cap the list.
-        setItems(data.results.filter((match) => match.id !== propertyId).slice(0, MAX_SIMILAR))
+        // Keep the helper's order. Drop the saved property itself, then cap the list.
+        setItems(result.matches.filter((match) => match.id !== propertyId).slice(0, MAX_SIMILAR))
         setStatus('ready')
-      } catch (err) {
-        if (err instanceof DOMException && err.name === 'AbortError') return
+      } catch {
+        if (stale) return
         setItems([])
         setStatus('error')
       }
     }
 
     void loadSimilar()
-    return () => controller.abort()
+    return () => {
+      stale = true
+    }
   }, [propertyId, queryText])
 
   if (status === 'loading') {
