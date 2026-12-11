@@ -1,6 +1,7 @@
 import { Link, createFileRoute, redirect, useNavigate } from '@tanstack/react-router'
 import { useEffect, useId, useRef, useState } from 'react'
 import type { FormEvent } from 'react'
+import { SavePropertyButton } from '../components/listings/SavePropertyButton'
 import { getUser } from '../lib/auth/session'
 import { PROPERTY_TYPE_LABELS } from '../lib/labels'
 // Type only: erased at build time, so no server code reaches the browser.
@@ -187,6 +188,9 @@ function SearchPage() {
                   <p className="m-0 mt-2 text-sm font-semibold text-[var(--sea-ink)]">
                     Similarity score: {match.similarity.toFixed(3)}
                   </p>
+                  <div className="mt-3">
+                    <SavePropertyButton propertyId={match.id} initiallySaved={false} />
+                  </div>
                 </li>
               ))}
             </ol>
