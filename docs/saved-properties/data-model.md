@@ -47,19 +47,31 @@ The SQL was read line by line before any apply. Checks, against the file as comm
 - `anon` is revoked and has no policy. `authenticated` is granted select, insert, update and delete. **Correction after applying:** the grants query showed `authenticated` also held TRUNCATE, REFERENCES and TRIGGER, which Supabase's default privileges add to every new table and a grant does not remove. The first version of this review missed that. The migration now ends with a revoke of those three, so `authenticated` keeps only the four it needs.
 - No keys, tokens, URLs with keys, or passwords are in the file or in this doc.
 - Not checked: the SQL has not been run against a database or parsed by one, so a syntax error is not ruled out.
-- Reviewer for the checks above: the coding agent that wrote the files. **Human review by Isaac B: not done yet.** Do not treat this section as a human sign-off.
+- Reviewer for the checks above: the coding agent that wrote the files. **Human review by Isaac B: done on 2026-12-10, before applying.** Isaac B read the SQL against the checklist (only `saved_properties` created, `auth.uid()` in every policy, `WITH CHECK` on insert and update, `anon` revoked, no secrets) and reported that it looked good. The syntax worry above is closed, because the file ran in Supabase and returned "Success".
 - Problems sent back to the agent: none.
 
 ## Apply status
 
-- Applied to the existing Supabase project: **Not applied yet.** Applying means pasting the reviewed file into that project's SQL Editor, which needs a human with dashboard access.
-- Project label: not recorded, because nothing was applied.
+- Applied to the existing Supabase project: **Applied on 2026-12-10** by pasting the reviewed file into that project's SQL Editor. The editor warned about destructive operations, which are only the four `drop policy if exists` lines on the new table, and the run returned "Success. No rows returned." The later `revoke truncate, references, trigger` line was run separately, as the same statement that is now in the file.
+- Project label: the existing Supabase project the app already uses. The project name was not recorded here.
 - New Supabase project created: no.
-- Also to do after applying, because the earlier RLS review requires it for new tables in `public`: confirm the table exists with RLS enabled, and run the two-account test below.
 
-## Test still to run once applied
+## Verification results (2026-12-10)
 
-Two accounts, A and B. A saves a listing. Then, as B, with direct database calls and not only through the app: select returns no rows, inserting a row with A's `user_id` is rejected, and deleting or updating A's row changes nothing. A signed-out request must get nothing. Record the result here when done.
+Run in the Supabase SQL Editor against the applied table. Account A is a test account that owns the listing, and account B is a second test account. No user ids, emails or keys are recorded here.
+
+| Check | Result |
+| --- | --- |
+| Table exists | `to_regclass('public.saved_properties')` returned `saved_properties` |
+| Row Level Security on | `relrowsecurity` was `true` |
+| Policies | Four rows, select, insert, update and delete, all for `authenticated` |
+| Grants after the revoke | `authenticated` has exactly INSERT, SELECT, UPDATE, DELETE. `anon` has none. `postgres` and `service_role` keep everything, which is expected |
+| Two accounts | `a_sees=1, b_sees=0, b_forge_as_a=blocked, b_saves_a_listing=blocked, b_deleted=0` |
+| Signed out | `permission denied for table saved_properties` |
+
+How the two-account check ran: a script inside a transaction set the role to `authenticated` and set the sign-in claims to account A, saved a listing A owns, then switched the claims to account B. As B it counted rows (0), tried to insert a row claiming A's `user_id` (blocked), tried to save A's listing under B's own id (blocked, because B cannot read that listing), and tried to delete A's row (0 rows). The script ended with a deliberate error, so everything rolled back and no test rows remain.
+
+Not covered by these checks: update was not exercised directly, and nothing was tested through the app, because the Save button and `/saved` page do not exist yet. Re-run the two-account check through the app once they do.
 
 ## Risks
 
