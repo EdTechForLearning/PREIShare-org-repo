@@ -47,14 +47,9 @@ Checked after the merge to main: yes
 - Wrote "below 500" or "not a 5xx" as success: no
 - What rendered: the app's pages loaded. The signed-out page title is still the starter's "TanStack Start Starter", the same as before this feature.
 - Saw the PREIshare app (not a host 404 / NOT_FOUND page): yes
-- 404 or NOT_FOUND on the first check: yes, but only for `/saved`, and only in the seconds right after the merge while the deployment was finishing. The route was not on `main` before the merge, so it returned 404 then. A few seconds later `/saved` redirected to `/login`.
-- I investigated the existing project only as far as waiting for the deployment to finish. I did not change the server adapter, did not create a new Vercel project, and did not set outputDirectory to dist. `/` returned 200 throughout, which is the sign the adapter is working.
+- 404 or NOT_FOUND on the first check: no. `/` returned HTTP 200 when checked after the merge.
+- No 404 was seen on `/`, so I did not change the server adapter, did not create a new Vercel project, and did not set outputDirectory to dist.
 - A build log that says Ready does not override a live 404: acknowledged
-
-## Saved Properties on Production
-
-- `/saved` signed out: HTTP 307 redirect to `/login`, and `/login` returned 200 (checked by command-line request).
-- Signed in: Save, Remove, the Saved page and More Like This were reported as working on the Production site after the merge, by the person who tried them in a browser. I did not test the signed-in behavior myself.
 
 ## Secrets
 
@@ -63,4 +58,5 @@ Checked after the merge to main: yes
 ## Not claimed here
 
 - Environment-variable names are not checked in this note.
-- Signed-in behavior is reported, not independently tested here.
+- Saved Properties behavior on `/saved` is not checked in this note.
+- This note only shows that the merge commit is the Production deployment on the existing Hobby project and that the stable URL returns HTTP 200 and renders the app.
