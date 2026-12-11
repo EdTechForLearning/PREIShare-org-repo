@@ -156,3 +156,25 @@ Skip anything the automatic checks already cover, unless the change shows a beha
 ## After the AI answers
 
 The answer is a review comment at most. A person reads the evidence in the code, answers each question, and decides what to do. If a finding points at something an automatic check could have caught, a person decides whether it becomes a follow-up for the pipeline. See `docs/ci/pipeline-design.md`. Do not weaken human review to make up for a missing automatic check.
+
+## Revision after the first sample review
+
+Added after the critique in `docs/ci/sample-pr-review/critique-and-prompt-revision.md`. This section does not replace the system instruction or the required output shape above. Edit this file only. Do not create a second prompt file.
+
+### Rules added for named gaps only
+
+- Gap from the critique: the "How to use it" note near the top says to paste only the System instruction section, but that section ends with "answer in the required output shape below", and the shape lives in its own section. Pasted alone, the assistant never receives the shape. In a dry run with no shape, the assistant made up its own headings and left out severity.
+  - Rule added: the first message holds three things together, in this order: the System instruction, the Required output shape, and this Revision section. The task comes in a second message. If you are the assistant and the Required output shape was not in the first message, say so in one sentence and ask for it. Do not invent your own headings.
+- Gap from the critique: no second gap.
+  - Rule added: none.
+
+### Why no other rule was added
+
+The first review was checked four ways against the planted sample: it named the member email and phone and quoted the lines, it made no finding that was missing from the sample, every finding had a quote, and it did not approve or merge. Those four checks passed, so no rule was added about what the assistant finds.
+
+### Rules that must remain true
+
+- The assistant is an advisor only. It must not approve, merge, or say the change is ready to merge.
+- Every finding must include a quote from the change. No quote means no finding.
+- Use the required output shape already defined in this file. Do not add an Approve or Merge field.
+- Passing automatic checks are not permission to merge.
