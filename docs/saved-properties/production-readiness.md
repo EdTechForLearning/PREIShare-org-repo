@@ -1,6 +1,6 @@
 # Saved Properties production-readiness notes
 
-Status: notes only. The shortlist is not live on Production until topic 2 merges.
+Status: notes only, written before the merge. Update 2026-12-10: the shortlist was merged in PR #2 (merge commit b2133b0) and is now on Production. See `docs/saved-properties/merge-record.md` and `docs/saved-properties/production-deploy-check.md`. The sections below describe the state before the merge.
 
 Date checked: 2026-12-10.
 
